@@ -1,6 +1,6 @@
 # Deployment (GitHub Pages)
 
-Nothing has been deployed. No repository was created. Do these steps yourself when ready.
+**Live since 6 Dec 2026:** https://widifadhil.github.io/pikirin-website/ (repo `widifadhil/pikirin-website`, public; Pages source = GitHub Actions; commits use the GitHub noreply email). Steps 1–3 below are done; every push to `main` redeploys. No custom domain yet (§4 kept for `pikirin.net`).
 
 ## 1. Create the repository
 ```powershell
