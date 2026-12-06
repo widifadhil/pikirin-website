@@ -10,10 +10,10 @@ Fill these only after the site is live on its final HTTPS URL. `<SITE>` = `https
 | App name | `Pikirin Publisher` (keep identical everywhere) |
 | User support email | `pikirin.media@gmail.com` |
 | App logo | `public/brand/pikirin-logo-512.png` resized to 120×120 (official logo, unchanged) |
-| Application home page | `<SITE>/` (homepage links to Publisher, Privacy, Terms) |
-| Application privacy policy link | `<SITE>/privacy/` |
-| Application terms of service link | `<SITE>/terms/` |
-| Authorized domains | `pikirin.net` (verify it in Google Search Console first, see DEPLOYMENT.md §5) |
+| Application home page | `<SITE>/publisher/` (describes the app and links Privacy + Terms). Now: `https://widifadhil.github.io/pikirin-website/publisher/` |
+| Application privacy policy link | `<SITE>/privacy/`. Now: `https://widifadhil.github.io/pikirin-website/privacy/` |
+| Application terms of service link | `<SITE>/terms/`. Now: `https://widifadhil.github.io/pikirin-website/terms/` |
+| Authorized domains | Now: `widifadhil.github.io` (github.io is a public suffix, so this is the registrable domain). Ownership proof for verification needs a Search Console property at `https://widifadhil.github.io/`, i.e. a `widifadhil.github.io` user-site repo serving the verification file. Later: `pikirin.net`. |
 | Developer contact | your email |
 
 Scopes on the Data Access page must match the site exactly: `youtube.upload`, `youtube.readonly`. If the Publisher ever adds a scope, update `src/site.config.ts`, `/publisher/` and `/privacy/` first.
