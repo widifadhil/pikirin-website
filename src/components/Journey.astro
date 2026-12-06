@@ -1,0 +1,99 @@
+---
+// The Pikirin Experience as a five-station journey. Path draws with scroll where CSS scroll-timelines exist,
+// otherwise when the section enters view. Illustrations are inline SVG (no image requests).
+import { Image } from 'astro:assets';
+import mascot from '../assets/brand/pikirin-mascot.png';
+
+const steps = [
+  { k: 'curious', t: 'Rasa penasaran', d: 'Semua berawal dari satu pertanyaan yang bikin berhenti scroll.', c: 'var(--color-lilac)' },
+  { k: 'research', t: 'Riset', d: 'Klaim dicek ke sumber yang bisa ditelusuri, dan sumbernya dicantumkan bila tersedia.', c: 'var(--color-wonder)' },
+  { k: 'validate', t: 'Validasi ilmiah', d: 'Angka dihitung ulang. Skenario hipotetis selalu ditandai hipotetis.', c: 'var(--color-spark)' },
+  { k: 'visual', t: 'Visualisasi sinematik', d: 'Tekanan, gelombang, dan waktu dijadikan adegan 3D yang terasa skalanya.', c: 'var(--color-lilac)' },
+  { k: 'explain', t: 'Penjelasan yang mudah', d: 'Bahasa sehari-hari, durasi singkat, langsung ke intinya.', c: 'var(--color-wonder)' },
+];
+---
+<section class="section relative" aria-labelledby="exp-title">
+  <div class="container-x">
+    <div data-reveal class="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+      <div class="max-w-2xl">
+        <p class="eyebrow">The Pikirin Experience</p>
+        <h2 id="exp-title" class="section-title mt-3">Dari satu pertanyaan sampai satu adegan.</h2>
+      </div>
+      <p class="max-w-sm leading-relaxed text-cream/75">Lima langkah yang dilalui setiap episode sebelum sampai ke layarmu.</p>
+    </div>
+
+    <ol class="journey relative mt-12 grid gap-9 lg:mt-14 lg:grid-cols-5 lg:gap-6">
+      <svg class="journey-path pointer-events-none absolute inset-x-0 top-0 hidden h-[8.5rem] w-full lg:block" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M100,50 C150,8 250,92 300,50 C350,8 450,92 500,50 C550,8 650,92 700,50 C750,8 850,92 900,50" fill="none" stroke="#fff9f0" stroke-opacity=".12" stroke-width="2" stroke-dasharray="2 8" vector-effect="non-scaling-stroke"/>
+        <path class="draw" d="M100,50 C150,8 250,92 300,50 C350,8 450,92 500,50 C550,8 650,92 700,50 C750,8 850,92 900,50" fill="none" stroke="url(#jGrad)" stroke-width="2.2" pathLength="1"/>
+        <defs><linearGradient id="jGrad"><stop offset="0" stop-color="#d0b5fa"/><stop offset=".5" stop-color="#ffbc00"/><stop offset="1" stop-color="#ff8c00"/></linearGradient></defs>
+      </svg>
+
+      {steps.map((s, i) => (
+        <li data-reveal class="step relative grid grid-cols-[5.5rem_minmax(0,1fr)] items-start gap-5 lg:block lg:text-center" style={`--c:${s.c}; transition-delay:${i * 130}ms`}>
+          <div class="node relative mx-auto grid size-[5.5rem] place-items-center rounded-full lg:size-[8.5rem]">
+            <div class="icon w-[62%]" aria-hidden="true">
+              {s.k === 'curious' && <Image src={mascot} alt="" widths={[120, 200]} sizes="(min-width: 1024px) 5.3rem, 3.4rem" class="w-full" />}
+              {s.k === 'research' && (
+                <svg viewBox="0 0 96 96" class="w-full overflow-visible"><g stroke="#fff9f0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+                  <path d="M10 26c11-6 23-6 34 0v44c-11-6-23-6-34 0z" fill="#d0b5fa33"/><path d="M44 26c11-6 23-6 34 0v44c-11-6-23-6-34 0z" fill="#d0b5fa22"/>
+                  <path d="M18 38h18M18 47h18M18 56h12M52 38h18" stroke-opacity=".6" stroke-width="2.5"/></g>
+                  <circle cx="64" cy="56" r="15" fill="#0a0b1f99" stroke="#ffbc00" stroke-width="4"/><path d="M75 67l12 12" stroke="#ffbc00" stroke-width="6" stroke-linecap="round"/><path d="M57 50a8 8 0 0 1 8-3" stroke="#fff" stroke-width="2.5" stroke-linecap="round" fill="none" opacity=".8"/></svg>
+              )}
+              {s.k === 'validate' && (
+                <svg viewBox="0 0 96 96" class="w-full overflow-visible">
+                  <path d="M34 10h24M38 10v22L16 74a6 6 0 0 0 5.4 9h49.2a6 6 0 0 0 5.4-9L54 32V10" fill="#fff9f010" stroke="#fff9f0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+                  <path d="M25 58h42l9 16a4 4 0 0 1-3.5 6h-52a4 4 0 0 1-3.5-6z" fill="#ff8c00"/><circle cx="40" cy="50" r="3" fill="#ffbc00"/><circle cx="49" cy="43" r="2" fill="#ffbc00"/>
+                  <circle cx="72" cy="28" r="15" fill="#ffbc00"/><path d="M65 28l5 5 9-10" fill="none" stroke="#141638" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              )}
+              {s.k === 'visual' && (
+                <svg viewBox="0 0 96 96" class="w-full overflow-visible">
+                  <path d="M48 20l26 15v30L48 80 22 65V35z" fill="#5b45b0"/><path d="M48 20l26 15-26 15-26-15z" fill="#d0b5fa"/><path d="M48 50l26-15v30L48 80z" fill="#2a2370"/>
+                  <g fill="none" stroke="#ffbc00" stroke-width="3.5" stroke-linecap="round"><path d="M8 22V10h12M76 10h12v12M88 74v12H76M20 86H8V74"/></g>
+                  <circle cx="82" cy="48" r="4" fill="#ff8c00" class="rec"/></svg>
+              )}
+              {s.k === 'explain' && (
+                <svg viewBox="0 0 96 96" class="w-full overflow-visible">
+                  <rect x="22" y="8" width="40" height="72" rx="8" fill="#141638" stroke="#fff9f0" stroke-width="3"/>
+                  <rect x="29" y="50" width="26" height="5" rx="2.5" fill="#ffbc00"/><rect x="32" y="59" width="20" height="4" rx="2" fill="#fff9f0" opacity=".7"/>
+                  <path d="M37 24l12 7-12 7z" fill="#d0b5fa"/>
+                  <path d="M58 54h28a6 6 0 0 1 6 6v12a6 6 0 0 1-6 6H72l-8 7v-7h-6a6 6 0 0 1-6-6V60a6 6 0 0 1 6-6z" fill="#ffbc00"/><circle cx="64" cy="66" r="2.4" fill="#141638"/><circle cx="72" cy="66" r="2.4" fill="#141638"/><circle cx="80" cy="66" r="2.4" fill="#141638"/></svg>
+              )}
+            </div>
+          </div>
+          <div class="lg:mt-6">
+            <p class="font-display text-sm font-bold tracking-[0.14em] text-[var(--c)]">0{i + 1}</p>
+            <h3 class="mt-1 text-xl font-semibold leading-tight lg:text-[1.35rem]">{s.t}</h3>
+            <p class="mt-2 leading-relaxed text-cream/75 lg:mx-auto lg:max-w-[14rem] lg:text-[0.95rem]">{s.d}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  /* Mobile: vertical rail behind the nodes. */
+  .journey::before { content: ""; position: absolute; left: 2.75rem; top: 2.75rem; bottom: 2.75rem; width: 2px; background: linear-gradient(#d0b5fa66, #ffbc0066, #ff8c0066); }
+  @media (min-width: 1024px) { .journey::before { display: none; } }
+
+  .node { background: radial-gradient(circle at 35% 30%, #262a66, #12143a 70%); box-shadow: 0 0 0 1.5px color-mix(in oklab, var(--c) 55%, transparent), 0 0 40px -6px color-mix(in oklab, var(--c) 55%, transparent), inset 0 -10px 24px #00000066; }
+  .node::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; border: 1px dashed color-mix(in oklab, var(--c) 45%, transparent); animation: spin 40s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .icon { animation: bob 6s ease-in-out infinite; animation-delay: calc(var(--n, 0) * -1s); }
+  @keyframes bob { 50% { transform: translateY(-5px); } }
+  .rec { animation: blink 1.6s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .15; } }
+
+  /* Path: draws when the section is revealed (fallback) or tracks scroll (supporting browsers). */
+  .draw { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 2.4s cubic-bezier(.65, 0, .35, 1) .2s; }
+  .journey:has(.step.is-in) .draw { stroke-dashoffset: 0; }
+  @supports (animation-timeline: view()) {
+    .draw { transition: none; animation: draw linear both; animation-timeline: view(); animation-range: entry 30% cover 50%; }
+    @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .draw { animation: none !important; stroke-dashoffset: 0; }
+    .node::after, .icon { animation: none !important; }
+  }
+</style>

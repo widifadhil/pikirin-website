@@ -1,0 +1,37 @@
+---
+import { Mail, Lightbulb, ShieldCheck, Upload, MessageCircle } from '@lucide/astro';
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site.config';
+
+const mail = (subject: string) => `mailto:${SITE.email}?subject=${encodeURIComponent(subject)}`;
+const topics = [
+  { icon: MessageCircle, title: 'Pertanyaan umum', text: 'Kolaborasi, media, atau sekadar menyapa.', subject: '[Umum] ' },
+  { icon: Lightbulb, title: 'Usulan konten', text: 'Pertanyaan yang ingin kamu lihat jadi episode, atau koreksi untuk video kami.', subject: '[Ide Episode] ' },
+  { icon: ShieldCheck, title: 'Privasi', text: 'Pertanyaan tentang data dan Kebijakan Privasi Pikirin Publisher.', subject: '[Privasi] ' },
+  { icon: Upload, title: 'Dukungan Pikirin Publisher', text: 'Hal terkait aplikasi internal Pikirin Publisher.', subject: '[Publisher] ' },
+];
+---
+<Base title="Kontak" description={`Hubungi Pikirin lewat email ${SITE.email} untuk pertanyaan umum, ide episode, privasi, dan Pikirin Publisher.`}>
+  <section class="container-x pt-14 md:pt-20">
+    <p class="eyebrow">Kontak</p>
+    <h1 class="mt-3 text-5xl font-bold sm:text-6xl">Ada pertanyaan? <span class="text-wonder">Pikirin bareng.</span></h1>
+    <p class="mt-5 max-w-xl text-lg text-cream/80">Satu alamat untuk semua keperluan. Pilih topik di bawah supaya subjek email terisi otomatis.</p>
+    <a href={`mailto:${SITE.email}`} class="font-display mt-8 inline-flex items-center gap-3 break-all text-2xl font-bold text-wonder hover:underline sm:text-4xl"><Mail size={32} aria-hidden="true" class="shrink-0" />{SITE.email}</a>
+
+    <ul class="mt-14 grid gap-5 sm:grid-cols-2">
+      {topics.map((t) => (
+        <li>
+          <a href={mail(t.subject)} class="group flex h-full gap-5 rounded-3xl border border-white/10 p-6 transition hover:border-wonder/60 hover:bg-navy/50">
+            <t.icon size={28} class="shrink-0 text-lilac group-hover:text-wonder" aria-hidden="true" />
+            <span>
+              <span class="block text-xl font-semibold">{t.title}</span>
+              <span class="mt-1 block text-mist">{t.text}</span>
+              <span class="mt-3 block text-sm font-bold text-wonder">Tulis email →</span>
+            </span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <p class="mt-8 text-sm text-mist">Pikirin dikelola secara independen. Kami berusaha membalas secepatnya, namun belum dapat menjanjikan waktu balasan tertentu.</p>
+  </section>
+</Base>

@@ -1,0 +1,37 @@
+---
+// Click-to-load player: nothing is requested from YouTube until the visitor asks.
+// Uses youtube-nocookie.com and never autoplays.
+import { Play } from '@lucide/astro';
+import Poster from './Poster.astro';
+import type { Episode } from '../lib/episodes';
+interface Props { ep: Episode }
+const { ep } = Astro.props;
+const { youtubeVideoId: id, title } = ep.data;
+---
+<div class="yt-embed relative mx-auto w-full max-w-[17rem] sm:max-w-sm" data-id={id} data-title={title}>
+  <Poster ep={ep} eager sizes="(min-width: 768px) 24rem, 90vw" class="shadow-2xl shadow-black/50" />
+  <button type="button" class="yt-load absolute inset-0 grid place-items-center rounded-2xl bg-void/30 transition hover:bg-void/10">
+    <span class="flex flex-col items-center gap-3">
+      <span class="grid size-20 place-items-center rounded-full bg-wonder text-navy shadow-lg shadow-black/40"><Play size={34} fill="currentColor" aria-hidden="true" /></span>
+      <span class="rounded-full bg-void/85 px-3 py-1.5 text-xs font-semibold">Muat pemutar YouTube</span>
+    </span>
+    <span class="sr-only">Muat video {title} dari YouTube</span>
+  </button>
+</div>
+<p class="mx-auto mt-3 max-w-[17rem] text-center sm:max-w-sm text-xs text-mist">Pemutar dimuat dari youtube-nocookie.com hanya setelah kamu menekan tombol.</p>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.yt-embed').forEach((box) => {
+    box.querySelector('.yt-load')?.addEventListener('click', () => {
+      const f = document.createElement('iframe');
+      f.src = `https://www.youtube-nocookie.com/embed/${box.dataset.id}?rel=0&modestbranding=1`;
+      f.title = `Video: ${box.dataset.title}`;
+      f.allow = 'accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      f.allowFullscreen = true;
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      f.className = 'aspect-[9/16] w-full rounded-2xl border-0 bg-black';
+      box.replaceChildren(f);
+      f.focus();
+    });
+  });
+</script>

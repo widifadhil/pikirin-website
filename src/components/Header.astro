@@ -1,0 +1,70 @@
+---
+import { Image } from 'astro:assets';
+import { Menu, X, CirclePlay } from '@lucide/astro';
+import logo from '../assets/brand/pikirin-logo.png';
+import { SITE } from '../site.config';
+import { u } from '../lib/url';
+
+const links = [
+  { href: '/', label: 'Beranda' },
+  { href: '/explore/', label: 'Eksplorasi' },
+  { href: '/about/', label: 'Tentang Kami' },
+  { href: '/publisher/', label: 'Pikirin Publisher' },
+];
+const path = Astro.url.pathname;
+const isActive = (href: string) => (href === '/' ? path === u('/') : path.startsWith(u(href)));
+---
+<header class="sticky top-0 z-50 border-b border-white/5 bg-void/80 backdrop-blur-md">
+  <nav class="container-x flex h-16 items-center justify-between gap-4" aria-label="Utama">
+    <a href={u('/')} class="flex items-center gap-2.5 rounded-full" aria-label="Pikirin — beranda">
+      <Image src={logo} alt="" width={40} height={40} densities={[1, 2]} class="size-10 rounded-full" loading="eager" />
+      <span class="font-display text-xl font-bold tracking-tight">Pikirin</span>
+    </a>
+
+    <ul class="hidden items-center gap-1 md:flex">
+      {links.map((l) => (
+        <li>
+          <a href={u(l.href)} aria-current={isActive(l.href) ? 'page' : undefined}
+             class="rounded-full px-3.5 py-2 text-sm font-semibold text-mist transition-colors hover:text-cream aria-[current=page]:text-wonder">
+            {l.label}
+          </a>
+        </li>
+      ))}
+    </ul>
+    <a href={SITE.youtube.url} rel="noopener" target="_blank" class="btn btn-primary hidden !min-h-10 text-sm md:inline-flex">
+      <CirclePlay size={18} aria-hidden="true" /> YouTube
+    </a>
+
+    <button id="nav-toggle" type="button" class="grid size-11 place-items-center rounded-full border border-white/15 md:hidden"
+            aria-expanded="false" aria-controls="mobile-nav" aria-label="Buka menu">
+      <Menu size={22} class="icon-open" aria-hidden="true" />
+      <X size={22} class="icon-close hidden" aria-hidden="true" />
+    </button>
+  </nav>
+
+  <div id="mobile-nav" class="hidden border-t border-white/5 bg-void md:hidden">
+    <ul class="container-x flex flex-col py-3">
+      {links.map((l) => (
+        <li>
+          <a href={u(l.href)} aria-current={isActive(l.href) ? 'page' : undefined}
+             class="flex min-h-12 items-center rounded-xl px-3 text-lg font-semibold aria-[current=page]:text-wonder">{l.label}</a>
+        </li>
+      ))}
+      <li class="pt-2"><a href={SITE.youtube.url} rel="noopener" target="_blank" class="btn btn-primary w-full justify-center"><CirclePlay size={18} aria-hidden="true" /> Tonton di YouTube</a></li>
+    </ul>
+  </div>
+</header>
+
+<script>
+  const btn = document.getElementById('nav-toggle')!;
+  const panel = document.getElementById('mobile-nav')!;
+  const set = (open: boolean) => {
+    btn.setAttribute('aria-expanded', String(open));
+    btn.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
+    panel.classList.toggle('hidden', !open);
+    btn.querySelector('.icon-open')!.classList.toggle('hidden', open);
+    btn.querySelector('.icon-close')!.classList.toggle('hidden', !open);
+  };
+  btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true' && (set(false), btn.focus()));
+</script>

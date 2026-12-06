@@ -1,0 +1,93 @@
+---
+import { ShieldCheck, FileText, Mail, CircleCheck, Lock } from '@lucide/astro';
+import Base from '../layouts/Base.astro';
+import { SITE } from '../site.config';
+import { u } from '../lib/url';
+
+const features = [
+  ['Validasi video', 'Memeriksa file final (format, resolusi, durasi) dan sidik jari SHA-256 sebelum apa pun dikirim.'],
+  ['Penyiapan metadata', 'Menyusun judul, deskripsi, tag, pengaturan audiens, pengungkapan konten sintetis, dan visibilitas dari catatan produksi episode.'],
+  ['Verifikasi kanal', 'Memastikan akun yang login adalah kanal Pikirin yang benar; unggahan ditolak bila kanalnya berbeda.'],
+  ['Penemuan video yang sudah ada', 'Membaca daftar unggahan kanal sendiri untuk mencocokkan episode yang sudah pernah diunggah.'],
+  ['Pencegahan unggahan ganda', 'Membandingkan dengan catatan lokal dan judul serupa di kanal sebelum menyetujui unggahan.'],
+  ['Pengunggahan video', 'Mengunggah video lewat YouTube Data API resmi, hanya setelah operator menyetujui rencananya dan menyatakan memiliki hak atas kontennya.'],
+  ['Publikasi terjadwal', 'Memakai penjadwalan bawaan YouTube agar video tayang pada waktu yang ditentukan.'],
+  ['Verifikasi status', 'Memeriksa status unggah dan pemrosesan setelah video dikirim.'],
+  ['Retensi 30 hari', 'Data dari YouTube API yang berumur lebih dari 30 hari dihapus otomatis; hanya catatan unggahan sendiri yang disimpan untuk mencegah duplikasi.'],
+  ['Cabut akses dan hapus data', 'Satu perintah mencabut izin di Google, menghapus token, dan menghapus seluruh catatan lokal.'],
+];
+const scopes = [
+  {
+    scope: SITE.publisher.scopes[0],
+    why: 'Dibutuhkan untuk mengunggah video Pikirin beserta metadata dan jadwal tayangnya ke kanal Pikirin. Tanpa izin ini aplikasi tidak bisa menerbitkan video.',
+  },
+  {
+    scope: SITE.publisher.scopes[1],
+    why: 'Dibutuhkan untuk membaca identitas kanal (verifikasi kanal), daftar unggahan kanal sendiri (mencegah unggahan ganda), dan status video setelah diunggah. Izin ini hanya membaca; aplikasi tidak mengubah apa pun dengannya.',
+  },
+];
+---
+<Base title="Pikirin Publisher" description="Pikirin Publisher adalah aplikasi internal Pikirin untuk validasi, penyiapan metadata, dan publikasi video ke kanal YouTube resmi Pikirin melalui YouTube Data API.">
+  <section class="container-x pt-14 md:pt-20">
+    <p class="eyebrow">Informasi aplikasi</p>
+    <h1 class="mt-3 text-5xl font-bold sm:text-7xl">Pikirin Publisher</h1>
+    <p class="mt-6 max-w-2xl text-lg leading-relaxed text-cream/85">
+      Pikirin Publisher adalah aplikasi internal untuk manajemen konten dan otomasi publikasi yang dioperasikan oleh Pikirin. Aplikasi ini membantu operator resmi kanal YouTube Pikirin menerbitkan episode dengan aman, konsisten, dan tanpa duplikasi.
+    </p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href={u('/privacy/')} class="btn btn-primary"><ShieldCheck size={18} aria-hidden="true" /> Kebijakan Privasi</a>
+      <a href={u('/terms/')} class="btn btn-ghost"><FileText size={18} aria-hidden="true" /> Ketentuan Layanan</a>
+      <a href={`mailto:${SITE.email}?subject=${encodeURIComponent('[Publisher] ')}`} class="btn btn-ghost"><Mail size={18} aria-hidden="true" /> {SITE.email}</a>
+    </div>
+
+    <div class="mt-12 grid gap-4 rounded-3xl border border-white/10 bg-navy/50 p-6 text-sm leading-relaxed sm:grid-cols-3 sm:p-8">
+      <p><strong class="block text-base text-cream">Bukan layanan publik</strong><span class="text-mist">Hanya dipakai operator kanal Pikirin. Tidak ada pendaftaran atau login untuk umum.</span></p>
+      <p><strong class="block text-base text-cream">Berjalan lokal</strong><span class="text-mist">Aplikasi berjalan di komputer operator. Tidak ada server atau basis data cloud.</span></p>
+      <p><strong class="block text-base text-cream">Persetujuan dua tahap</strong><span class="text-mist">Setiap unggahan disiapkan dulu, lalu harus disetujui operator secara eksplisit.</span></p>
+    </div>
+  </section>
+
+  <section class="container-x mt-20" aria-labelledby="fn-title">
+    <h2 id="fn-title" class="text-3xl font-bold sm:text-4xl">Apa yang dilakukan aplikasi ini</h2>
+    <ul class="mt-8 grid gap-x-10 gap-y-6 md:grid-cols-2">
+      {features.map(([t, d]) => (
+        <li data-reveal class="flex gap-4">
+          <CircleCheck size={22} class="mt-0.5 shrink-0 text-wonder" aria-hidden="true" />
+          <span><strong class="block text-lg">{t}</strong><span class="text-cream/75">{d}</span></span>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="container-x mt-20" aria-labelledby="oauth-title">
+    <h2 id="oauth-title" class="text-3xl font-bold sm:text-4xl">Google OAuth dan izin yang diminta</h2>
+    <p class="mt-4 max-w-3xl leading-relaxed text-cream/80">
+      Pikirin Publisher memakai Google OAuth agar pemilik kanal dapat memberi izin akses ke kanal YouTube Pikirin tanpa membagikan kata sandi. Login memakai alur resmi Google untuk aplikasi desktop, dan izin dapat dicabut kapan saja di
+      <a class="text-wonder underline" href="https://myaccount.google.com/permissions">halaman Izin Akun Google</a>. Aplikasi meminta dua izin:
+    </p>
+    <ul class="mt-8 grid gap-5 lg:grid-cols-2">
+      {scopes.map((s) => (
+        <li data-reveal class="rounded-3xl border border-white/10 p-6 sm:p-8">
+          <Lock size={22} class="text-lilac" aria-hidden="true" />
+          <code class="mt-4 block break-all text-sm font-semibold text-wonder">{s.scope}</code>
+          <p class="mt-3 leading-relaxed text-cream/80">{s.why}</p>
+        </li>
+      ))}
+    </ul>
+    <p class="mt-8 max-w-3xl text-sm leading-relaxed text-mist">
+      Pikirin Publisher menggunakan YouTube API Services. Dengan memakai aplikasi ini, pengguna setuju terikat pada
+      <a class="underline hover:text-cream" href="https://www.youtube.com/t/terms">Persyaratan Layanan YouTube</a> dan tunduk pada
+      <a class="underline hover:text-cream" href="https://policies.google.com/privacy">Kebijakan Privasi Google</a>.
+      Pikirin Publisher tidak berafiliasi dengan, disponsori, atau didukung oleh Google maupun YouTube.
+    </p>
+  </section>
+
+  <section class="container-x mt-20" aria-labelledby="links-title">
+    <h2 id="links-title" class="text-3xl font-bold sm:text-4xl">Dokumen & kontak</h2>
+    <ul class="mt-8 grid gap-4 sm:grid-cols-3">
+      <li><a href={u('/privacy/')} class="block rounded-3xl border border-white/10 p-6 hover:border-wonder/60"><strong class="text-lg">Kebijakan Privasi</strong><span class="mt-1 block text-sm text-mist">Data yang diakses, disimpan, dan cara menghapusnya.</span></a></li>
+      <li><a href={u('/terms/')} class="block rounded-3xl border border-white/10 p-6 hover:border-wonder/60"><strong class="text-lg">Ketentuan Layanan</strong><span class="mt-1 block text-sm text-mist">Aturan penggunaan aplikasi internal ini.</span></a></li>
+      <li><a href={u('/contact/')} class="block rounded-3xl border border-white/10 p-6 hover:border-wonder/60"><strong class="text-lg">Kontak</strong><span class="mt-1 block break-all text-sm text-mist">{SITE.email}</span></a></li>
+    </ul>
+  </section>
+</Base>

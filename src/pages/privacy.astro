@@ -1,0 +1,179 @@
+---
+import LegalLayout from '../components/LegalLayout.astro';
+import { SITE } from '../site.config';
+import { u } from '../lib/url';
+
+// Every statement below was checked against mcp/pikirin-publisher (v1.1.0) source on 2026-12-06.
+// Update this page whenever the Publisher's data handling changes.
+const L = {
+  gpp: 'https://policies.google.com/privacy',
+  perms: 'https://myaccount.google.com/permissions',
+  sec: 'https://security.google.com/settings/security/permissions',
+  ytApiTos: 'https://developers.google.com/youtube/terms/api-services-terms-of-service',
+  ytTos: 'https://www.youtube.com/t/terms',
+  udp: 'https://developers.google.com/terms/api-services-user-data-policy',
+  gh: 'https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement',
+};
+const mail = `mailto:${SITE.email}`;
+---
+<LegalLayout title="Kebijakan Privasi" titleEn="Privacy Policy" eyebrow="Legal · Pikirin Publisher"
+  description="Kebijakan privasi Pikirin Publisher dan situs Pikirin: data apa yang diakses lewat YouTube API Services, cara penyimpanan, penghapusan, dan pencabutan akses.">
+
+  <Fragment slot="id">
+    <h2>1. Tentang kebijakan ini</h2>
+    <p>Kebijakan ini menjelaskan cara <strong>Pikirin Publisher</strong>, aplikasi internal milik Pikirin, mengakses, menyimpan, memakai, dan membagikan informasi saat terhubung ke YouTube melalui Google OAuth. Kebijakan ini juga mencakup situs web Pikirin ini.</p>
+    <p><strong>Pikirin Publisher menggunakan YouTube API Services.</strong> Dengan memakainya, kamu juga tunduk pada <a href={L.gpp}>Kebijakan Privasi Google</a>.</p>
+
+    <h2>2. Identitas aplikasi dan operator</h2>
+    <ul>
+      <li>Nama aplikasi: <strong>Pikirin Publisher</strong></li>
+      <li>Dioperasikan oleh: Pikirin, brand hiburan sains digital asal Indonesia yang dikelola developer perorangan di Indonesia</li>
+      <li>Kontak: <a href={mail}>{SITE.email}</a></li>
+    </ul>
+    <p>Pikirin Publisher bukan layanan publik. Aplikasi ini hanya dipakai oleh operator resmi kanal YouTube Pikirin untuk mengelola kanal itu sendiri. Tidak ada pendaftaran atau login publik.</p>
+
+    <h2>3. Informasi yang diakses lewat Google OAuth</h2>
+    <p>Saat operator memberi izin lewat layar persetujuan Google, Pikirin Publisher meminta dua izin (scope):</p>
+    <table>
+      <thead><tr><th>Izin</th><th>Untuk apa</th></tr></thead>
+      <tbody>
+        <tr><td><code>youtube.upload</code></td><td>Mengunggah video Pikirin beserta metadatanya (judul, deskripsi, tag, kategori, pengaturan audiens, pengungkapan konten sintetis, visibilitas, jadwal tayang) ke kanal operator.</td></tr>
+        <tr><td><code>youtube.readonly</code></td><td>Memastikan akun yang login adalah kanal Pikirin yang benar, membaca daftar unggahan kanal untuk mencegah unggahan ganda, dan memeriksa status video setelah diunggah.</td></tr>
+      </tbody>
+    </table>
+    <p>Secara konkret, aplikasi hanya memakai data berikut dari YouTube API:</p>
+    <ul>
+      <li><strong>Identitas kanal:</strong> ID dan nama kanal yang sedang login.</li>
+      <li><strong>Daftar unggahan kanal sendiri:</strong> ID video, judul, dan tanggal unggah/tayang.</li>
+      <li><strong>Status video di kanal sendiri:</strong> status privasi, status unggah dan pemrosesan, jadwal tayang, judul, dan durasi.</li>
+      <li><strong>Token OAuth</strong> (access token dan refresh token) yang diterbitkan Google.</li>
+    </ul>
+    <p>Aplikasi <strong>tidak</strong> mengakses kata sandi Google, alamat email akun, data penonton, komentar, pesan, analitik, atau layanan Google lain.</p>
+
+    <h2>4. Tujuan penggunaan</h2>
+    <p>Data di atas dipakai hanya untuk fungsi yang diminta operator: validasi video, penyiapan metadata, verifikasi kanal, pencegahan unggahan ganda, pengunggahan, penjadwalan, dan verifikasi status publikasi. Data tidak dipakai untuk iklan, tidak dijual, tidak dipakai membuat profil pengguna, dan tidak dipakai melatih model AI.</p>
+
+    <h2>5. Penyimpanan data</h2>
+    <p>Pikirin Publisher berjalan di komputer operator sendiri. Tidak ada server, basis data cloud, atau backend yang dikelola Pikirin. Data disimpan secara lokal:</p>
+    <ul>
+      <li><strong>Token OAuth</strong> disimpan sebagai file JSON di disk lokal operator. File ini <strong>tidak dienkripsi oleh aplikasi</strong>; perlindungannya mengandalkan kontrol akses akun sistem operasi, dan file tidak pernah dimasukkan ke version control.</li>
+      <li><strong>Basis data SQLite lokal</strong> berisi catatan publikasi: ID dan nama kanal beserta waktu verifikasi terakhir; rencana unggah yang disetujui (metadata episode); percobaan unggah (ID episode, ID kanal, sidik jari SHA-256 file video, judul, status, ID video YouTube, detail galat); catatan video terbit (ID video, URL, ringkasan status terakhir); antrean jadwal; serta log peristiwa.</li>
+      <li><strong>File log lokal</strong> mencatat aktivitas aplikasi. Kolom yang menyerupai token, rahasia, atau kata sandi otomatis disamarkan.</li>
+    </ul>
+    <p>Operator mengendalikan aplikasi melalui asisten AI lokal (Claude Code). Hasil perintah, misalnya judul, ID, dan status video, ditampilkan di sesi asisten tersebut sehingga ikut diproses oleh penyedianya (Anthropic) di bawah akun operator. Token OAuth tidak pernah dikirim sebagai hasil perintah. Pada akun asisten tersebut, setelan yang mengizinkan percakapan dipakai untuk melatih model dimatikan, sehingga data dari YouTube API tidak dipakai untuk melatih model AI oleh Pikirin maupun penyedia asisten.</p>
+
+    <h2>6. Retensi data</h2>
+    <p>Token OAuth disimpan sampai akses dicabut. Data lain yang berasal dari YouTube API (status video, nama kanal, rencana unggah yang mengutip data kanal, hasil antrean, dan baris log) <strong>dihapus otomatis setelah paling lama 30 hari</strong>. Pembersihan berjalan setiap aplikasi dimulai dan setiap hari selama aplikasi berjalan. Yang tetap disimpan hanyalah catatan unggahan milik operator sendiri (ID episode, sidik jari file, ID dan URL video) agar unggahan ganda tetap tercegah. Status terbaru diambil ulang dari YouTube saat dibutuhkan.</p>
+
+    <h2>7. Penghapusan data</h2>
+    <p>Operator dapat menghapus semua data lokal kapan saja lewat perintah pencabutan akses (bagian 10). Permintaan penghapusan yang dikirim ke <a href={mail}>{SITE.email}</a> akan diproses secepatnya, paling lambat 7 hari kalender. Menghapus salinan lokal ini <strong>tidak memengaruhi</strong> data yang disimpan oleh YouTube; video di YouTube dikelola lewat YouTube Studio.</p>
+
+    <h2>8. Pembagian data</h2>
+    <p>Data hanya dikirim ke Google/YouTube sejauh diperlukan untuk menjalankan tindakan yang diminta operator, misalnya mengunggah video. Selain aliran ke asisten AI yang dijelaskan di bagian 5, data tidak dibagikan, dijual, atau dipindahkan ke pihak lain, kecuali bila diwajibkan hukum.</p>
+
+    <h2>9. Keamanan</h2>
+    <ul>
+      <li>Login memakai alur OAuth resmi Google untuk aplikasi desktop (loopback dengan PKCE). Aplikasi tidak pernah melihat kata sandi Google.</li>
+      <li>Semua komunikasi dengan API Google memakai HTTPS.</li>
+      <li>Aplikasi menolak mengunggah bila kanal yang login berbeda dari kanal Pikirin yang diharapkan.</li>
+      <li>Setiap unggahan butuh persetujuan eksplisit operator, dan mode uji (dry run) aktif secara bawaan.</li>
+      <li>File rahasia (token, kredensial klien) dikecualikan dari version control, dan log menyamarkan nilai sensitif.</li>
+    </ul>
+    <p>Tidak ada sistem yang sepenuhnya aman. Karena data tersimpan tanpa enkripsi di disk lokal, keamanan perangkat operator ikut menentukan.</p>
+
+    <h2>10. Mencabut akses</h2>
+    <p>Aplikasi punya perintah pencabutan akses (<code>revoke_access</code>) yang, setelah dikonfirmasi operator, mencabut izin aplikasi di Google, menghapus file token lokal, dan menghapus seluruh catatan lokal terkait YouTube (riwayat publikasi, rencana unggah, antrean, log peristiwa, dan data kanal) beserta file log. Bila Google tidak dapat dihubungi, tidak ada yang dihapus dan perintah dapat diulang.</p>
+    <p>Pemilik akun Google juga dapat mencabut akses kapan saja melalui <a href={L.perms}>halaman Izin Akun Google</a> (juga tersedia di <a href={L.sec}>pengaturan keamanan Google</a>). Setelah dicabut, aplikasi tidak bisa lagi mengakses kanal. Data lokal yang tersisa dihapus dengan perintah di atas, atau dibersihkan otomatis dalam 30 hari.</p>
+
+    <h2>11. Hak kamu</h2>
+    <p>Kamu dapat meminta informasi tentang data yang kami simpan, meminta koreksi, atau meminta penghapusan dengan mengirim email ke <a href={mail}>{SITE.email}</a>.</p>
+
+    <h2>12. Situs web ini</h2>
+    <p>Situs Pikirin adalah situs statis. Situs ini tidak memakai cookie, analitik, piksel pelacak, atau formulir, dan font dimuat dari server situs sendiri. Pemutar YouTube di halaman episode baru dimuat (dari <code>youtube-nocookie.com</code>) setelah kamu menekan tombol putar; sejak saat itu berlaku <a href={L.gpp}>Kebijakan Privasi Google</a>. Situs ini di-host di GitHub Pages; GitHub dapat mencatat data teknis seperti alamat IP untuk keamanan, sebagaimana dijelaskan dalam <a href={L.gh}>GitHub Privacy Statement</a>.</p>
+
+    <h2>13. Perubahan kebijakan</h2>
+    <p>Kebijakan ini dapat diperbarui bila cara kerja aplikasi berubah. Tanggal pembaruan tercantum di atas halaman ini. Bila perubahan menyangkut penggunaan data, operator akan meninjau dan menyetujui ulang kebijakan ini sebelum aplikasi dipakai lagi.</p>
+
+    <h2>14. Kontak</h2>
+    <p>Pertanyaan atau keluhan tentang privasi: <a href={mail}>{SITE.email}</a>. Lihat juga <a href={u('/terms/')}>Ketentuan Layanan</a> dan <a href={u('/publisher/')}>halaman Pikirin Publisher</a>. Kebijakan terkait: <a href={L.ytApiTos}>YouTube API Services Terms of Service</a>, <a href={L.udp}>Google API Services User Data Policy</a>.</p>
+  </Fragment>
+
+  <Fragment slot="en">
+    <h2>1. About this policy</h2>
+    <p>This policy explains how <strong>Pikirin Publisher</strong>, Pikirin's internal application, accesses, stores, uses and shares information when it connects to YouTube through Google OAuth. It also covers this Pikirin website.</p>
+    <p><strong>Pikirin Publisher uses YouTube API Services.</strong> By using it, you are also subject to the <a href={L.gpp}>Google Privacy Policy</a>.</p>
+
+    <h2>2. Application and operator</h2>
+    <ul>
+      <li>Application name: <strong>Pikirin Publisher</strong></li>
+      <li>Operated by: Pikirin, an Indonesian digital science entertainment brand run by an individual developer in Indonesia</li>
+      <li>Contact: <a href={mail}>{SITE.email}</a></li>
+    </ul>
+    <p>Pikirin Publisher is not a public service. It is used only by the authorized operator of the Pikirin YouTube channel to manage that channel. There is no public sign-up or sign-in.</p>
+
+    <h2>3. Information accessed through Google OAuth</h2>
+    <p>When the operator grants consent on Google's consent screen, Pikirin Publisher requests two scopes:</p>
+    <table>
+      <thead><tr><th>Scope</th><th>Why</th></tr></thead>
+      <tbody>
+        <tr><td><code>youtube.upload</code></td><td>Upload Pikirin videos and their metadata (title, description, tags, category, audience setting, synthetic-media disclosure, visibility, publish schedule) to the operator's channel.</td></tr>
+        <tr><td><code>youtube.readonly</code></td><td>Confirm that the signed-in account is the correct Pikirin channel, read the channel's upload list to prevent duplicate uploads, and check a video's status after upload.</td></tr>
+      </tbody>
+    </table>
+    <p>In practice the application only uses the following YouTube API data:</p>
+    <ul>
+      <li><strong>Channel identity:</strong> the signed-in channel's ID and title.</li>
+      <li><strong>The channel's own uploads:</strong> video IDs, titles and upload/publish dates.</li>
+      <li><strong>Status of the channel's own videos:</strong> privacy status, upload and processing status, scheduled publish time, title and duration.</li>
+      <li><strong>OAuth tokens</strong> (access and refresh tokens) issued by Google.</li>
+    </ul>
+    <p>The application does <strong>not</strong> access Google passwords, the account's email address, viewer data, comments, messages, analytics, or any other Google service.</p>
+
+    <h2>4. How the information is used</h2>
+    <p>This data is used only for the functions the operator requests: video validation, metadata preparation, channel verification, duplicate-upload prevention, uploading, scheduling and publishing-status verification. It is not used for advertising, is not sold, is not used to build user profiles, and is not used to train AI models.</p>
+
+    <h2>5. Data storage</h2>
+    <p>Pikirin Publisher runs on the operator's own computer. Pikirin operates no server, cloud database or backend for it. Data is stored locally:</p>
+    <ul>
+      <li><strong>OAuth tokens</strong> are stored as a JSON file on the operator's local disk. The file is <strong>not encrypted by the application</strong>; it relies on operating-system account access controls and is never committed to version control.</li>
+      <li><strong>A local SQLite database</strong> holds publishing records: channel ID and title with the last verification time; approved upload plans (episode metadata); upload attempts (episode ID, channel ID, SHA-256 fingerprint of the video file, title, status, YouTube video ID, error details); published-video records (video ID, URL, last known status); the scheduling queue; and an event log.</li>
+      <li><strong>A local log file</strong> records application activity. Fields that look like tokens, secrets or passwords are redacted automatically.</li>
+    </ul>
+    <p>The operator controls the application through a local AI assistant (Claude Code). Command results, such as video titles, IDs and statuses, are shown in that assistant's session and are therefore also processed by its provider (Anthropic) under the operator's account. OAuth tokens are never returned as command results. On that assistant account, the setting that allows conversations to be used for model training is turned off, so YouTube API data is not used to train AI models by Pikirin or by the assistant's provider.</p>
+
+    <h2>6. Data retention</h2>
+    <p>OAuth tokens are kept until access is revoked. Other data obtained from the YouTube API (video statuses, the channel title, upload plans that quote channel data, queue results and log lines) <strong>is deleted automatically after at most 30 days</strong>. The cleanup runs every time the application starts and daily while it runs. Only the operator's own upload records (episode ID, file fingerprint, video ID and URL) are kept, so duplicate uploads stay blocked. Current statuses are fetched from YouTube again when needed.</p>
+
+    <h2>7. Data deletion</h2>
+    <p>The operator can delete all local data at any time with the revoke command (section 10). Deletion requests sent to <a href={mail}>{SITE.email}</a> are handled as soon as possible and within 7 calendar days. Deleting these local copies <strong>does not affect</strong> data stored by YouTube; videos on YouTube are managed in YouTube Studio.</p>
+
+    <h2>8. Data sharing</h2>
+    <p>Data is sent to Google/YouTube only as needed to perform the action the operator requested, such as uploading a video. Apart from the AI-assistant flow described in section 5, data is not shared, sold or transferred to anyone else, unless required by law.</p>
+
+    <h2>9. Security</h2>
+    <ul>
+      <li>Sign-in uses Google's official OAuth flow for desktop apps (loopback with PKCE). The application never sees a Google password.</li>
+      <li>All communication with Google APIs uses HTTPS.</li>
+      <li>The application refuses to upload if the signed-in channel differs from the expected Pikirin channel.</li>
+      <li>Every upload requires the operator's explicit approval, and a dry-run mode is on by default.</li>
+      <li>Secret files (tokens, client credentials) are excluded from version control, and logs redact sensitive values.</li>
+    </ul>
+    <p>No system is perfectly secure. Because data is stored unencrypted on a local disk, the security of the operator's device matters.</p>
+
+    <h2>10. Revoking access</h2>
+    <p>The application has a revoke command (<code>revoke_access</code>). Once the operator confirms it, it revokes the application's grant at Google, deletes the local token file, and deletes every local YouTube-related record (publishing history, upload plans, queue, event log and channel data) as well as the log file. If Google cannot be reached, nothing is deleted and the command can be run again.</p>
+    <p>The Google account owner can also revoke access at any time on the <a href={L.perms}>Google Account permissions page</a> (also reachable from <a href={L.sec}>Google security settings</a>). After revocation the application can no longer access the channel. Any local data left behind is deleted with the command above, or cleaned up automatically within 30 days.</p>
+
+    <h2>11. Your rights</h2>
+    <p>You can ask what data we hold, ask for corrections, or ask for deletion by emailing <a href={mail}>{SITE.email}</a>.</p>
+
+    <h2>12. This website</h2>
+    <p>The Pikirin website is a static site. It uses no cookies, analytics, tracking pixels or forms, and fonts are served from the site itself. The YouTube player on episode pages is loaded (from <code>youtube-nocookie.com</code>) only after you press play; from then on the <a href={L.gpp}>Google Privacy Policy</a> applies. This site is hosted on GitHub Pages; GitHub may log technical data such as IP addresses for security, as described in the <a href={L.gh}>GitHub Privacy Statement</a>.</p>
+
+    <h2>13. Changes to this policy</h2>
+    <p>This policy may be updated when the application changes. The date of the last update is shown at the top of this page. If a change affects how data is used, the operator reviews and re-accepts this policy before using the application again.</p>
+
+    <h2>14. Contact</h2>
+    <p>Privacy questions or complaints: <a href={mail}>{SITE.email}</a>. See also the <a href={u('/terms/')}>Terms of Service</a> and the <a href={u('/publisher/')}>Pikirin Publisher page</a>. Related policies: <a href={L.ytApiTos}>YouTube API Services Terms of Service</a>, <a href={L.udp}>Google API Services User Data Policy</a>.</p>
+  </Fragment>
+</LegalLayout>

@@ -1,0 +1,32 @@
+---
+import { Clock, CirclePlay } from '@lucide/astro';
+import Poster from './Poster.astro';
+import { CATEGORIES } from '../data/categories';
+import { formatDuration, type Episode } from '../lib/episodes';
+import { u } from '../lib/url';
+
+// compact: no description (rails, editorial lists). default: description shown (Explore, related).
+interface Props { ep: Episode; headingLevel?: 'h2' | 'h3'; sizes?: string; compact?: boolean }
+const { ep, headingLevel: H = 'h3', sizes, compact = false } = Astro.props;
+const d = ep.data;
+const cat = CATEGORIES[d.category as keyof typeof CATEGORIES];
+const dur = formatDuration(d.duration);
+---
+<article class="ep-card group relative flex h-full flex-col" data-category={d.category} data-featured={String(d.featured)}
+         data-search={`${d.title} ${d.description} ${cat.label}`.toLowerCase()} style={`--accent:${cat.accent}`}>
+  <div class="cine-lift relative">
+    <Poster ep={ep} sizes={sizes} />
+    {dur && <span class="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 rounded-full bg-void/85 px-2.5 py-1 text-xs font-semibold backdrop-blur-sm"><Clock size={12} aria-hidden="true" /><span class="sr-only">Durasi</span>{dur}</span>}
+  </div>
+  <div class="mt-4 flex flex-1 flex-col">
+    <p class="text-[0.7rem] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">{cat.label}</p>
+    <H class="mt-1.5 line-clamp-3 text-[1.08rem] font-semibold leading-snug">
+      <a href={u(`/episode/${d.slug}/`)} class="after:absolute after:inset-0 after:content-[''] focus-visible:outline-none group-hover:text-wonder group-focus-within:text-wonder">{d.title}</a>
+    </H>
+    {!compact && <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-mist">{d.description}</p>}
+    <a href={`https://www.youtube.com/shorts/${d.youtubeVideoId}`} target="_blank" rel="noopener"
+       class="relative z-10 mt-auto inline-flex w-fit items-center gap-1.5 rounded-full pt-3 text-sm font-bold text-wonder hover:underline">
+      <CirclePlay size={16} aria-hidden="true" /> Tonton<span class="sr-only"> {d.title} di YouTube</span>
+    </a>
+  </div>
+</article>

@@ -1,0 +1,85 @@
+---
+import { Search, SearchX } from '@lucide/astro';
+import Base from '../../layouts/Base.astro';
+import EpisodeCard from '../../components/EpisodeCard.astro';
+import { getPublishedEpisodes } from '../../lib/episodes';
+import { CATEGORIES, CATEGORY_KEYS } from '../../data/categories';
+
+const episodes = await getPublishedEpisodes();
+// Only offer filters that have at least one published episode.
+const cats = CATEGORY_KEYS.filter((k) => episodes.some((e) => e.data.category === k));
+---
+<Base title="Eksplorasi Episode" description="Cari dan saring semua episode Pikirin: Extreme What If, Cinematic Comparison, dan Science Curiosity.">
+  <section class="container-x pt-14 md:pt-20">
+    <p class="eyebrow">Eksplorasi</p>
+    <h1 class="mt-3 text-5xl font-bold sm:text-6xl">Semua pertanyaan, di satu tempat.</h1>
+    <p class="mt-4 max-w-xl text-lg text-cream/80">{episodes.length} episode sudah tayang. Cari topik, atau pilih jenis rasa penasaranmu.</p>
+
+    <form id="filters" class="mt-10 flex flex-col gap-4 lg:flex-row lg:items-center" role="search" onsubmit="return false">
+      <label class="relative block lg:w-80">
+        <span class="sr-only">Cari episode</span>
+        <Search size={18} class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-mist" aria-hidden="true" />
+        <input id="q" name="q" type="search" placeholder="Cari: gravitasi, oksigen, WiFi…" autocomplete="off"
+               class="h-12 w-full rounded-full border border-white/15 bg-navy/60 pl-11 pr-4 text-cream placeholder:text-mist/80 focus:border-wonder focus:outline-none" />
+      </label>
+      <div class="flex flex-wrap gap-2" role="group" aria-label="Saring kategori">
+        <button type="button" data-cat="" aria-pressed="true" class="chip">Semua</button>
+        <button type="button" data-cat="featured" aria-pressed="false" class="chip">Pilihan</button>
+        {cats.map((k) => <button type="button" data-cat={k} aria-pressed="false" class="chip" style={`--accent:${CATEGORIES[k].accent}`}>{CATEGORIES[k].label}</button>)}
+      </div>
+    </form>
+    <p id="count" class="mt-6 text-sm text-mist" aria-live="polite">{episodes.length} episode</p>
+
+    <ul id="grid" class="mt-6 grid grid-cols-2 gap-x-5 gap-y-12 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+      {episodes.map((ep) => <li><EpisodeCard ep={ep} headingLevel="h2" sizes="(min-width: 1280px) 14rem, (min-width: 1024px) 22vw, (min-width: 640px) 30vw, 45vw" /></li>)}
+    </ul>
+
+    <div id="empty" hidden class="mt-6 flex flex-col items-center rounded-[2rem] border border-dashed border-white/15 px-6 py-16 text-center">
+      <SearchX size={40} class="text-lilac" aria-hidden="true" />
+      <h2 class="mt-4 text-2xl font-bold">Belum ada episode yang cocok.</h2>
+      <p class="mt-2 max-w-sm text-mist">Coba kata kunci lain, atau kirim pertanyaanmu. Siapa tahu jadi episode berikutnya.</p>
+      <button type="button" id="reset" class="btn btn-ghost mt-6">Tampilkan semua</button>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .chip { min-height: 44px; padding: 0 1.1rem; border-radius: 999px; border: 1px solid #ffffff26; font-size: .875rem; font-weight: 700; color: var(--color-cream); transition: background-color .2s, color .2s; }
+  .chip:hover { border-color: #ffffff66; }
+  .chip[aria-pressed='true'] { background: var(--accent, var(--color-cream)); color: var(--color-navy); border-color: transparent; }
+</style>
+
+<script>
+  const q = document.getElementById('q') as HTMLInputElement;
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('[data-cat]')];
+  const items = [...document.querySelectorAll<HTMLLIElement>('#grid > li')];
+  const count = document.getElementById('count')!;
+  const empty = document.getElementById('empty')!;
+  const params = new URLSearchParams(location.search);
+  let cat = params.get('kategori') ?? '';
+  if (!chips.some((c) => c.dataset.cat === cat)) cat = '';
+  q.value = params.get('q') ?? '';
+
+  const apply = () => {
+    const term = q.value.trim().toLowerCase();
+    let shown = 0;
+    for (const li of items) {
+      const card = li.firstElementChild as HTMLElement;
+      const okCat = !cat || (cat === 'featured' ? card.dataset.featured === 'true' : card.dataset.category === cat);
+      const ok = okCat && (!term || card.dataset.search!.includes(term));
+      li.hidden = !ok;
+      shown += Number(ok);
+    }
+    chips.forEach((c) => c.setAttribute('aria-pressed', String(c.dataset.cat === cat)));
+    count.textContent = `${shown} episode`;
+    empty.hidden = shown > 0;
+    const p = new URLSearchParams();
+    if (cat) p.set('kategori', cat);
+    if (term) p.set('q', term);
+    history.replaceState(null, '', p.size ? `?${p}` : location.pathname);
+  };
+  chips.forEach((c) => c.addEventListener('click', () => { cat = c.dataset.cat!; apply(); }));
+  q.addEventListener('input', apply);
+  document.getElementById('reset')!.addEventListener('click', () => { cat = ''; q.value = ''; apply(); q.focus(); });
+  apply();
+</script>

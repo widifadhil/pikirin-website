@@ -1,0 +1,95 @@
+@import 'tailwindcss';
+@import '@fontsource/fredoka/600.css';
+@import '@fontsource/fredoka/700.css';
+@import '@fontsource-variable/plus-jakarta-sans';
+
+/* Brand palette from PIKIRIN-STYLE (Motion Format). See DESIGN-SYSTEM.md. */
+@theme {
+  --color-void: #0a0b1f;      /* page background, deeper than navy for depth */
+  --color-navy: #141638;      /* Curious Navy */
+  --color-navy-2: #1d2050;    /* raised surface */
+  --color-cream: #fff9f0;     /* Soft Cream */
+  --color-wonder: #ffbc00;    /* Wonder Yellow */
+  --color-lilac: #d0b5fa;     /* Curiosity Lilac */
+  --color-spark: #ff8c00;     /* Spark Orange */
+  --color-mist: #b9b6d3;      /* secondary text on navy (AA on void/navy) */
+
+  --font-display: 'Fredoka', ui-rounded, system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans Variable', system-ui, sans-serif;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html { background: var(--color-void); color: var(--color-cream); scroll-behavior: smooth; }
+  body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+  h1, h2, h3, .font-display { font-family: var(--font-display); letter-spacing: -0.01em; }
+  ::selection { background: var(--color-wonder); color: var(--color-navy); }
+  :focus-visible { outline: 3px solid var(--color-wonder); outline-offset: 3px; border-radius: 6px; }
+  a { text-underline-offset: 3px; }
+}
+
+@layer components {
+  .container-x { width: min(100% - 2.5rem, 76rem); margin-inline: auto; }
+  .eyebrow { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-lilac); }
+  .btn { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 48px; padding: 0 1.4rem; border-radius: 999px; font-weight: 700; transition: transform .25s var(--ease-out-expo), background-color .2s, color .2s; }
+  .btn:hover { transform: translateY(-2px); }
+  .btn-primary { background: var(--color-wonder); color: var(--color-navy); }
+  .btn-primary:hover { background: #ffd04d; }
+  .btn-ghost { border: 1.5px solid color-mix(in oklab, var(--color-cream) 35%, transparent); color: var(--color-cream); background: color-mix(in oklab, var(--color-void) 70%, transparent); }
+  .btn-ghost:hover { border-color: var(--color-cream); }
+  .btn-lg { min-height: 56px; padding: 0 1.75rem; font-size: 1.05rem; }
+  .btn-primary { box-shadow: 0 10px 30px -10px color-mix(in oklab, var(--color-wonder) 70%, transparent); }
+
+  /* Long-form legal / explanation text */
+  .prose-pk { line-height: 1.75; color: color-mix(in oklab, var(--color-cream) 88%, transparent); }
+  .prose-pk > * + * { margin-top: 1em; }
+  .prose-pk h2 { font-size: 1.6rem; color: var(--color-cream); margin-top: 2.2em; }
+  .prose-pk h3 { font-size: 1.2rem; color: var(--color-cream); margin-top: 1.6em; }
+  .prose-pk a { color: var(--color-wonder); text-decoration: underline; word-break: break-word; }
+  .prose-pk strong { color: var(--color-cream); }
+  .prose-pk ul { list-style: disc; padding-left: 1.3em; }
+  .prose-pk ol { list-style: decimal; padding-left: 1.3em; }
+  .prose-pk li + li { margin-top: .4em; }
+  .prose-pk em { color: var(--color-mist); }
+  .prose-pk code { font-size: .88em; background: var(--color-navy-2); padding: .1em .4em; border-radius: 6px; word-break: break-all; }
+  .prose-pk table { width: 100%; border-collapse: collapse; font-size: .95em; }
+  .prose-pk th, .prose-pk td { text-align: left; padding: .6em .7em; border-bottom: 1px solid #ffffff1f; vertical-align: top; }
+  .review-note { border-left: 3px solid var(--color-spark); background: #ff8c0014; padding: .75em 1em; border-radius: 0 10px 10px 0; font-size: .92em; }
+}
+
+/* Cinematic poster hover: slow push-in, light sweep, accent rim. Triggered by any ancestor .group. */
+.cine { transition: box-shadow .6s var(--ease-out-expo); }
+.cine .poster-img { transition: transform 1.4s var(--ease-out-expo); }
+.cine::before { content: ""; position: absolute; inset: auto 0 0; height: 38%; z-index: 1; pointer-events: none; background: linear-gradient(to top, rgb(10 11 31 / .65), transparent); }
+.cine::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / .2) 48%, transparent 62%); transform: translateX(-130%); transition: transform 1.1s var(--ease-out-expo); }
+.cine-lift { transition: transform .6s var(--ease-out-expo); }
+.cine-lift > :not(.cine) { z-index: 3; }
+.group:focus-within .cine .poster-img { transform: scale(1.07); }
+.group:focus-within .cine::after { transform: translateX(130%); }
+.group:focus-within .cine-lift { transform: translateY(-6px); }
+.group:focus-within .cine { box-shadow: 0 0 0 2px var(--accent), 0 28px 50px -22px color-mix(in oklab, var(--accent) 75%, transparent); }
+@media (hover: hover) {
+  .group:hover .cine .poster-img { transform: scale(1.07); }
+  .group:hover .cine::after { transform: translateX(130%); }
+  .group:hover .cine-lift { transform: translateY(-6px); }
+  .group:hover .cine { box-shadow: 0 0 0 2px var(--accent), 0 28px 50px -22px color-mix(in oklab, var(--accent) 75%, transparent); }
+}
+
+/* Section rhythm: one spacing scale for the homepage. */
+.section { margin-top: clamp(5rem, 9vw, 8rem); }
+.section-title { font-size: clamp(2.1rem, 4.2vw, 3.25rem); line-height: 1.05; font-weight: 700; }
+
+/* Scroll reveal: content is visible by default; JS opts elements in. */
+.js [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity .9s var(--ease-out-expo), transform .9s var(--ease-out-expo); }
+.js [data-reveal].is-in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; transition-delay: 0s !important; }
+  .js [data-reveal] { opacity: 1; transform: none; }
+}
+
+/* Same-document view transitions between pages (progressive; ignored where unsupported). */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } }

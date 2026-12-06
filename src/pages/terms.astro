@@ -1,0 +1,108 @@
+---
+import LegalLayout from '../components/LegalLayout.astro';
+import { SITE } from '../site.config';
+import { u } from '../lib/url';
+
+const L = {
+  ytTos: 'https://www.youtube.com/t/terms',
+  ytApiTos: 'https://developers.google.com/youtube/terms/api-services-terms-of-service',
+  gpp: 'https://policies.google.com/privacy',
+  perms: 'https://myaccount.google.com/permissions',
+};
+const mail = `mailto:${SITE.email}`;
+---
+<LegalLayout title="Ketentuan Layanan" titleEn="Terms of Service" eyebrow="Legal · Pikirin Publisher"
+  description="Ketentuan penggunaan Pikirin Publisher, aplikasi internal publikasi video Pikirin, dan situs web Pikirin.">
+
+  <Fragment slot="id">
+    <h2>1. Tujuan aplikasi</h2>
+    <p><strong>Pikirin Publisher</strong> adalah aplikasi internal yang dioperasikan Pikirin untuk membantu operator resmi kanal YouTube Pikirin memvalidasi, menyiapkan, mengunggah, menjadwalkan, dan memverifikasi video Pikirin. Aplikasi ini bukan produk komersial dan tidak ditawarkan kepada publik.</p>
+
+    <h2>2. Penggunaan yang diizinkan</h2>
+    <p>Aplikasi hanya boleh dipakai oleh operator yang diberi wewenang oleh Pikirin, untuk kanal YouTube resmi Pikirin, dan untuk konten yang hak publikasinya dimiliki atau dikuasai Pikirin. Penggunaan lain, termasuk untuk kanal pihak ketiga, tidak diizinkan.</p>
+
+    <h2>3. Otorisasi akun</h2>
+    <p>Akses ke YouTube diberikan lewat Google OAuth oleh pemilik akun kanal. Operator bertanggung jawab menjaga kerahasiaan perangkat, file token, dan kredensial aplikasi. Akses dapat dicabut kapan saja di <a href={L.perms}>halaman Izin Akun Google</a>.</p>
+
+    <h2>4. Penggunaan YouTube API Services</h2>
+    <p>Pikirin Publisher menggunakan YouTube API Services. <strong>Dengan menggunakan Pikirin Publisher, kamu setuju untuk terikat pada <a href={L.ytTos}>Persyaratan Layanan YouTube</a></strong> dan tunduk pada <a href={L.gpp}>Kebijakan Privasi Google</a>. Penggunaan aplikasi juga mengikuti <a href={L.ytApiTos}>YouTube API Services Terms of Service</a>.</p>
+    <p>Pikirin tidak berafiliasi dengan, disponsori, atau didukung oleh Google maupun YouTube.</p>
+
+    <h2>5. Tanggung jawab pengguna</h2>
+    <ul>
+      <li>Memastikan setiap video yang diunggah mematuhi Persyaratan Layanan dan Pedoman Komunitas YouTube, serta tidak melanggar hak cipta atau hak pihak lain.</li>
+      <li>Memeriksa metadata (judul, deskripsi, pengaturan audiens, pengungkapan konten sintetis, jadwal) sebelum menyetujui unggahan.</li>
+      <li>Tidak memakai aplikasi untuk spam, manipulasi metrik, atau aktivitas yang melanggar hukum.</li>
+    </ul>
+
+    <h2>6. Kekayaan intelektual</h2>
+    <p>Nama, logo, maskot, video, dan materi Pikirin adalah milik Pikirin, kecuali dinyatakan lain. Materi pihak ketiga, misalnya suara narasi atau referensi ilmiah, tetap milik pemiliknya masing-masing dan dipakai sesuai lisensinya. YouTube dan logonya adalah merek dagang Google LLC.</p>
+
+    <h2>7. Akurasi konten</h2>
+    <p>Konten Pikirin bertujuan edukatif dan menghibur. Kami berusaha menyajikan informasi akurat dan mencantumkan sumber bila tersedia, tetapi tidak menjamin konten bebas dari kesalahan. Skenario hipotetis, simulasi, dan ilustrasi adalah penyederhanaan, bukan prediksi atau saran profesional. Koreksi dapat dikirim ke <a href={mail}>{SITE.email}</a>.</p>
+
+    <h2>8. Ketersediaan layanan</h2>
+    <p>Aplikasi dan situs disediakan "sebagaimana adanya". Fungsinya bergantung pada layanan pihak ketiga (Google/YouTube) dan dapat berubah, terganggu, atau dihentikan tanpa pemberitahuan.</p>
+
+    <h2>9. Layanan pihak ketiga</h2>
+    <p>Penggunaan YouTube, Google, dan layanan pihak ketiga lainnya tunduk pada ketentuan masing-masing penyedia. Pikirin tidak bertanggung jawab atas layanan tersebut.</p>
+
+    <h2>10. Batasan tanggung jawab dan hukum yang berlaku</h2>
+    <p>Sejauh diizinkan hukum, Pikirin tidak bertanggung jawab atas kerugian tidak langsung, insidental, atau konsekuensial yang timbul dari penggunaan aplikasi atau situs ini, termasuk kegagalan unggah, keterlambatan jadwal, atau perubahan kebijakan pihak ketiga. Ketentuan ini tunduk pada hukum Republik Indonesia.</p>
+
+    <h2>11. Penghentian</h2>
+    <p>Pikirin dapat mencabut wewenang operator atau menghentikan aplikasi kapan saja. Operator dapat berhenti memakai aplikasi kapan saja dengan mencabut akses di Akun Google dan menghapus data lokal sesuai <a href={u('/privacy/')}>Kebijakan Privasi</a>.</p>
+
+    <h2>12. Perubahan ketentuan</h2>
+    <p>Ketentuan ini dapat diperbarui. Tanggal pembaruan tercantum di atas halaman ini.</p>
+
+    <h2>13. Kontak</h2>
+    <p>Pertanyaan tentang ketentuan ini: <a href={mail}>{SITE.email}</a>.</p>
+  </Fragment>
+
+  <Fragment slot="en">
+    <h2>1. Purpose of the application</h2>
+    <p><strong>Pikirin Publisher</strong> is an internal application operated by Pikirin to help the authorized operator of the Pikirin YouTube channel validate, prepare, upload, schedule and verify Pikirin videos. It is not a commercial product and is not offered to the public.</p>
+
+    <h2>2. Authorized use</h2>
+    <p>The application may be used only by an operator authorized by Pikirin, for Pikirin's official YouTube channel, and for content Pikirin owns or has the right to publish. Any other use, including for third-party channels, is not permitted.</p>
+
+    <h2>3. Account authorization</h2>
+    <p>Access to YouTube is granted through Google OAuth by the channel's account owner. The operator is responsible for keeping the device, token file and application credentials secure. Access can be revoked at any time on the <a href={L.perms}>Google Account permissions page</a>.</p>
+
+    <h2>4. Use of YouTube API Services</h2>
+    <p>Pikirin Publisher uses YouTube API Services. <strong>By using Pikirin Publisher, you agree to be bound by the <a href={L.ytTos}>YouTube Terms of Service</a></strong> and are subject to the <a href={L.gpp}>Google Privacy Policy</a>. Use of the application also follows the <a href={L.ytApiTos}>YouTube API Services Terms of Service</a>.</p>
+    <p>Pikirin is not affiliated with, sponsored by, or endorsed by Google or YouTube.</p>
+
+    <h2>5. User responsibilities</h2>
+    <ul>
+      <li>Make sure every uploaded video complies with YouTube's Terms of Service and Community Guidelines and does not infringe copyright or other rights.</li>
+      <li>Review metadata (title, description, audience setting, synthetic-media disclosure, schedule) before approving an upload.</li>
+      <li>Do not use the application for spam, metric manipulation or unlawful activity.</li>
+    </ul>
+
+    <h2>6. Intellectual property</h2>
+    <p>The Pikirin name, logo, mascot, videos and materials belong to Pikirin unless stated otherwise. Third-party materials, such as narration voices or scientific references, remain the property of their owners and are used under their licenses. YouTube and its logo are trademarks of Google LLC.</p>
+
+    <h2>7. Content accuracy</h2>
+    <p>Pikirin content is meant to educate and entertain. We aim for accuracy and cite sources where available, but we do not guarantee the content is error-free. Hypothetical scenarios, simulations and illustrations are simplifications, not predictions or professional advice. Corrections can be sent to <a href={mail}>{SITE.email}</a>.</p>
+
+    <h2>8. Service availability</h2>
+    <p>The application and website are provided "as is". They depend on third-party services (Google/YouTube) and may change, be interrupted or be discontinued without notice.</p>
+
+    <h2>9. Third-party services</h2>
+    <p>Use of YouTube, Google and other third-party services is governed by each provider's own terms. Pikirin is not responsible for those services.</p>
+
+    <h2>10. Limitation of liability and governing law</h2>
+    <p>To the extent permitted by law, Pikirin is not liable for indirect, incidental or consequential losses arising from use of the application or this website, including failed uploads, schedule delays, or changes in third-party policies. These terms are governed by the laws of the Republic of Indonesia.</p>
+
+    <h2>11. Termination</h2>
+    <p>Pikirin may withdraw an operator's authorization or discontinue the application at any time. The operator may stop using it at any time by revoking access in their Google Account and deleting local data as described in the <a href={u('/privacy/')}>Privacy Policy</a>.</p>
+
+    <h2>12. Changes to these terms</h2>
+    <p>These terms may be updated. The date of the last update is shown at the top of this page.</p>
+
+    <h2>13. Contact</h2>
+    <p>Questions about these terms: <a href={mail}>{SITE.email}</a>.</p>
+  </Fragment>
+</LegalLayout>

@@ -1,0 +1,236 @@
+---
+// Three category "worlds". Each has its own environment AND its own composition for the covers:
+// What If = covers float without gravity · Comparison = covers stand on a growing scale · Curiosity = covers under a lens.
+// ARIA tabs (Arrow/Home/End). Without JS every world is shown stacked.
+import { ArrowRight } from '@lucide/astro';
+import Poster from './Poster.astro';
+import { CATEGORIES, type CategoryKey } from '../data/categories';
+import type { Episode } from '../lib/episodes';
+import { u } from '../lib/url';
+
+interface Props { episodes: Episode[] }
+const { episodes } = Astro.props;
+const keys: CategoryKey[] = ['what-if', 'comparison', 'curiosity'];
+const rooms = keys.map((k) => ({ k, ...CATEGORIES[k], eps: episodes.filter((e) => e.data.category === k).slice(0, 3) }));
+const prompts: Record<string, string> = {
+  'what-if': 'Bagaimana jika satu aturan alam tiba-tiba dimatikan?',
+  comparison: 'Seberapa besar perbedaannya kalau disandingkan?',
+  curiosity: 'Kenapa hal sehari-hari bekerja seperti itu?',
+};
+const counts = Object.fromEntries(keys.map((k) => [k, episodes.filter((e) => e.data.category === k).length]));
+
+// Cover slots per world (percent of the stage). Fewer episodes take the last slots.
+const slots: Record<string, { l: number; t?: number; b?: number; r: number; w: number }[]> = {
+  'what-if': [{ l: 4, t: 22, r: -9, w: 29 }, { l: 36, t: 6, r: 6, w: 31 }, { l: 69, t: 26, r: -4, w: 28 }],
+  comparison: [{ l: 8, b: 6, r: 0, w: 22 }, { l: 37, b: 12, r: 0, w: 24 }, { l: 66, b: 18, r: 0, w: 25 }],
+  curiosity: [{ l: 6, t: 14, r: -5, w: 30 }, { l: 40, t: 24, r: 4, w: 30 }, { l: 70, t: 8, r: -2, w: 26 }],
+};
+const place = (k: string, n: number, i: number) => {
+  const s = slots[k].slice(k === 'comparison' ? 3 - n : 0)[i];
+  return `left:${s.l}%;${s.t !== undefined ? `top:${s.t}%` : `bottom:${s.b}%`};--w:${s.w}%;--r:${s.r}deg;--i:${i}`;
+};
+---
+<div class="cat-explorer" data-tabs>
+  <div role="tablist" aria-label="Kategori" class="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none]">
+    {rooms.map((r, i) => (
+      <button role="tab" id={`tab-${r.k}`} aria-controls={`room-${r.k}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}
+              class="tab group inline-flex min-h-12 shrink-0 items-center gap-2.5 rounded-full border border-white/15 py-2 pl-5 pr-2.5 text-sm font-bold transition-colors duration-300"
+              style={`--accent:${r.accent}`}>
+        {r.label}
+        <span class="count grid min-w-7 place-items-center rounded-full bg-white/10 px-2 py-0.5 text-xs">{counts[r.k]}</span>
+      </button>
+    ))}
+  </div>
+
+  {rooms.map((r) => (
+    <section role="tabpanel" id={`room-${r.k}`} aria-labelledby={`tab-${r.k}`} data-room={r.k} tabindex="0"
+             class="room relative isolate mt-5 overflow-hidden rounded-[2rem] border border-white/10" style={`--accent:${r.accent}`}>
+      <div class="env absolute inset-0 -z-10" aria-hidden="true">
+        {r.k === 'what-if' && (
+          <svg class="size-full" viewBox="0 0 1200 600" preserveAspectRatio="xMaxYMid slice">
+            <defs>
+              <radialGradient id="wiSky" cx="78%" cy="100%" r="80%"><stop offset="0" stop-color="#5a2208"/><stop offset=".45" stop-color="#22101a"/><stop offset="1" stop-color="#0d0b1e"/></radialGradient>
+              <radialGradient id="wiPlanet" cx="50%" cy="0%" r="60%"><stop offset="0" stop-color="#3b1c2c"/><stop offset="1" stop-color="#120a18"/></radialGradient>
+            </defs>
+            <rect width="1200" height="600" fill="url(#wiSky)"/>
+            <g class="streaks" stroke="#ff8c00" stroke-linecap="round" stroke-opacity=".35">
+              {[[520, 120], [700, 60], [980, 150], [1100, 40], [610, 260], [1040, 300]].map(([x, y], n) => <path d={`M${x} ${y} l70 -26`} stroke-width={1.5 + (n % 3)} style={`--n:${n}`} />)}
+            </g>
+            <circle cx="860" cy="1380" r="900" fill="url(#wiPlanet)"/>
+            <circle cx="860" cy="1380" r="900" fill="none" stroke="#ff8c00" stroke-width="6" stroke-opacity=".55" class="rim"/>
+            <circle cx="860" cy="1380" r="918" fill="none" stroke="#ffbc00" stroke-width="22" stroke-opacity=".08"/>
+            {[0, 1, 2].map((n) => <ellipse cx="860" cy="486" rx="160" ry="22" fill="none" stroke="#ffbc00" stroke-width="2.5" class="shock" style={`animation-delay:${n * 1.4}s`} />)}
+            <ellipse cx="860" cy="486" rx="26" ry="6" fill="#fff3d6"/>
+            <g class="debris" fill="#6b3a4a">
+              {[[620, 470, 14], [760, 430, 9], [940, 455, 12], [1080, 470, 8], [700, 500, 7], [1010, 420, 6]].map(([x, y, s], n) => (
+                <path d={`M${x} ${y} l${s} ${-s * 0.6} l${s * 0.8} ${s * 0.7} l${-s * 0.5} ${s * 0.8}z`} style={`--n:${n}`} />
+              ))}
+            </g>
+          </svg>
+        )}
+        {r.k === 'comparison' && (
+          <svg class="size-full" viewBox="0 0 1200 600" preserveAspectRatio="xMaxYMid slice">
+            <defs><radialGradient id="cmGlow" cx="80%" cy="90%" r="70%"><stop offset="0" stop-color="#4a3a08"/><stop offset=".5" stop-color="#17142a"/><stop offset="1" stop-color="#0c0c1f"/></radialGradient></defs>
+            <rect width="1200" height="600" fill="url(#cmGlow)"/>
+            <g stroke="#fff9f0" stroke-opacity=".08">{[100, 200, 300, 400, 500].map((y) => <line x1="420" x2="1200" y1={y} y2={y} />)}</g>
+            <g font-family="Fredoka, sans-serif" font-size="15" fill="#ffbc00" fill-opacity=".55" text-anchor="end">
+              {['1×', '10×', '100×', '1.000×', '10.000×'].map((t, n) => <text x="455" y={505 - n * 100}>{t}</text>)}
+            </g>
+            <line x1="470" y1="40" x2="470" y2="520" stroke="#ffbc00" stroke-opacity=".5" stroke-width="2"/>
+            {Array.from({ length: 25 }, (_, n) => <line x1="470" x2={n % 5 === 0 ? 490 : 480} y1={520 - n * 20} y2={520 - n * 20} stroke="#ffbc00" stroke-opacity=".5" />)}
+            {Array.from({ length: 16 }, (_, n) => {
+              const h = (n + 1) ** 1.7 * 3.4;
+              return <rect x={510 + n * 43} y={520 - h} width="26" height={h} rx="6" fill="#ffbc00" opacity={0.1 + n * 0.035} class="bar" style={`--n:${n}`} />;
+            })}
+            <line x1="470" y1="520" x2="1200" y2="520" stroke="#fff9f0" stroke-opacity=".3"/>
+            <g transform="translate(760 150)">
+              <path d="M-80 0a80 80 0 0 1 160 0" fill="none" stroke="#fff9f0" stroke-opacity=".2" stroke-width="12"/>
+              <path d="M-80 0a80 80 0 0 1 160 0" fill="none" stroke="#ffbc00" stroke-width="12" pathLength="1" class="gauge"/>
+              <line x1="0" y1="0" x2="0" y2="-66" stroke="#fff9f0" stroke-width="4" stroke-linecap="round" class="needle"/>
+              <circle r="8" fill="#ffbc00"/>
+            </g>
+            <g stroke="#ffbc00" stroke-opacity=".3" stroke-linecap="round" class="speed">
+              {[[560, 80, 160], [620, 120, 240], [540, 160, 110]].map(([x, y, l]) => <line x1={x} y1={y} x2={x + l} y2={y} stroke-width="3" />)}
+            </g>
+          </svg>
+        )}
+        {r.k === 'curiosity' && (
+          <svg class="size-full" viewBox="0 0 1200 600" preserveAspectRatio="xMaxYMid slice">
+            <defs>
+              <radialGradient id="cuBg" cx="72%" cy="45%" r="70%"><stop offset="0" stop-color="#3a2a78"/><stop offset=".55" stop-color="#17153a"/><stop offset="1" stop-color="#0c0c22"/></radialGradient>
+              <radialGradient id="lens" cx="50%" cy="50%" r="50%"><stop offset=".7" stop-color="#d0b5fa" stop-opacity="0"/><stop offset="1" stop-color="#d0b5fa" stop-opacity=".18"/></radialGradient>
+            </defs>
+            <rect width="1200" height="600" fill="url(#cuBg)"/>
+            <g class="lens-g">
+              <circle cx="860" cy="300" r="250" fill="url(#lens)"/>
+              <circle cx="860" cy="300" r="250" fill="none" stroke="#d0b5fa" stroke-opacity=".45" stroke-width="3"/>
+              <circle cx="860" cy="300" r="268" fill="none" stroke="#d0b5fa" stroke-opacity=".2" stroke-width="14"/>
+              <g stroke="#d0b5fa" stroke-opacity=".16"><line x1="610" y1="300" x2="1110" y2="300"/><line x1="860" y1="50" x2="860" y2="550"/></g>
+            </g>
+            <g class="cells">
+              {[[760, 200, 34], [960, 380, 44], [900, 170, 22], [740, 400, 26], [1010, 240, 18]].map(([x, y, rr], n) => (
+                <g style={`--n:${n}`}><circle cx={x} cy={y} r={rr} fill="#d0b5fa" fill-opacity=".1" stroke="#d0b5fa" stroke-opacity=".5" stroke-width="2"/><circle cx={x + rr * 0.2} cy={y - rr * 0.15} r={rr * 0.32} fill="#ffbc00" fill-opacity=".7"/></g>
+              ))}
+            </g>
+            <g class="helix" fill="none" stroke-width="3" stroke-linecap="round">
+              <path d="M420 600 C 470 520, 540 520, 560 440 S 640 340, 700 280" stroke="#d0b5fa" stroke-opacity=".35"/>
+              <path d="M460 600 C 440 520, 520 500, 590 440 S 620 330, 720 300" stroke="#ffbc00" stroke-opacity=".3"/>
+            </g>
+            <g fill="none" stroke="#d0b5fa" stroke-linecap="round" class="waves">
+              <path d="M1120 520 a30 30 0 0 1 0 -40" stroke-width="3" stroke-opacity=".6"/><path d="M1138 538 a56 56 0 0 1 0 -76" stroke-width="3" stroke-opacity=".4"/><path d="M1156 556 a82 82 0 0 1 0 -112" stroke-width="3" stroke-opacity=".25"/>
+            </g>
+          </svg>
+        )}
+        <div class="absolute inset-0 bg-gradient-to-b from-void via-void/80 to-void/10 lg:bg-gradient-to-r lg:from-void lg:via-void/55 lg:to-transparent"></div>
+      </div>
+
+      <div class="grid lg:min-h-[31rem] lg:grid-cols-[minmax(0,.85fr)_minmax(0,1.15fr)]">
+        <div class="copy relative z-10 self-center p-7 sm:p-10 lg:p-12">
+          <p class="eyebrow !text-[var(--accent)]">{counts[r.k]} episode</p>
+          <h3 class="mt-3 text-[clamp(2rem,3.6vw,2.9rem)] font-bold leading-[1.04]">{r.label}</h3>
+          <p class="mt-3 font-display text-xl leading-snug text-[var(--accent)]">{prompts[r.k]}</p>
+          <p class="mt-4 max-w-md leading-relaxed text-cream/80">{r.blurb}</p>
+          <a href={u(`/explore/?kategori=${r.k}`)} class="btn btn-ghost mt-7">Lihat semua {r.short} <ArrowRight size={18} aria-hidden="true" /></a>
+        </div>
+        {r.eps.length > 0 && (
+          <ul class="covers relative mx-5 mb-6 h-[19rem] sm:mx-10 sm:h-[24rem] lg:m-0 lg:h-auto" aria-label={`Episode ${r.label}`}>
+            {r.eps.map((ep, j) => (
+              <li class="cov absolute" style={place(r.k, r.eps.length, j)}>
+                <a href={u(`/episode/${ep.data.slug}/`)} class="cov-in group block rounded-2xl">
+                  <span class="cine-lift block"><Poster ep={ep} sizes="(min-width: 1024px) 11rem, 30vw" class="shadow-2xl shadow-black/60" /></span>
+                  <span class="sr-only">{ep.data.title}</span>
+                </a>
+                {r.k === 'comparison' && <span class="plinth" aria-hidden="true"></span>}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </section>
+  ))}
+</div>
+
+<style>
+  .tab[aria-selected='true'] { background: var(--accent); border-color: transparent; color: var(--color-navy); }
+  .tab[aria-selected='true'] .count { background: #14163833; }
+  .tab:hover:not([aria-selected='true']) { border-color: var(--accent); }
+
+  /* Cover compositions */
+  .cov { width: var(--w); transform: rotate(var(--r)); }
+  /* A lone comparison cover reads too small on phones: let it grow. */
+  @media (max-width: 639px) { [data-room='comparison'] .cov:only-child { width: calc(var(--w) * 1.35); } }
+  [data-room='what-if'] .cov-in { animation: weightless 7s ease-in-out infinite; animation-delay: calc(var(--i) * -2.3s); }
+  @keyframes weightless { 50% { transform: translateY(-14px) rotate(2deg); } }
+  [data-room='curiosity'] .cov-in { animation: weightless 9s ease-in-out infinite; animation-delay: calc(var(--i) * -3s); }
+  .plinth { position: absolute; left: -6%; right: -6%; top: calc(100% + 8px); height: 200vh; border-radius: 12px 12px 0 0;
+    background: linear-gradient(#ffbc0026, transparent 35%); border-top: 2px solid #ffbc0099; box-shadow: 0 -8px 30px -10px #ffbc0066; }
+
+  /* Environment motion */
+  .shock { transform-box: fill-box; transform-origin: center; animation: shock 4.2s cubic-bezier(.2, .6, .3, 1) infinite; }
+  @keyframes shock { from { transform: scale(.15); opacity: 1; } to { transform: scale(2.6); opacity: 0; } }
+  .debris path { transform-box: fill-box; animation: debris-rise 6s linear infinite; animation-delay: calc(var(--n) * -1s); }
+  @keyframes debris-rise { from { transform: translateY(0) rotate(0); opacity: 0; } 15% { opacity: 1; } to { transform: translateY(-360px) rotate(160deg); opacity: 0; } }
+  .streaks path { animation: streak 3s linear infinite; animation-delay: calc(var(--n) * -.5s); }
+  @keyframes streak { from { transform: translate(-60px, 22px); opacity: 0; } 30% { opacity: 1; } to { transform: translate(120px, -44px); opacity: 0; } }
+  .bar { transform-box: fill-box; transform-origin: bottom; }
+  .gauge { stroke-dasharray: 1; stroke-dashoffset: .25; }
+  .needle { transform-origin: 0 0; transform: rotate(52deg); animation: needle 5s cubic-bezier(.65, 0, .35, 1) infinite alternate; }
+  @keyframes needle { from { transform: rotate(-60deg); } to { transform: rotate(58deg); } }
+  .speed line { animation: streak 2.4s linear infinite; }
+  .speed line:nth-child(2) { animation-delay: -.8s; } .speed line:nth-child(3) { animation-delay: -1.6s; }
+  .cells > g { animation: cell 12s ease-in-out infinite alternate; animation-delay: calc(var(--n) * -2.4s); }
+  @keyframes cell { to { transform: translate(18px, -14px); } }
+  .lens-g { transform-box: fill-box; transform-origin: center; }
+
+  /* Transition between worlds: the new world irises open from the stage, copy and covers follow. */
+  .room.is-entering .env { animation: iris .9s cubic-bezier(.65, 0, .35, 1) both; }
+  @keyframes iris { from { clip-path: circle(0% at 78% 50%); } to { clip-path: circle(150% at 78% 50%); } }
+  .room.is-entering .bar { animation: grow 1s var(--ease-out-expo) both; animation-delay: calc(.3s + var(--n) * 40ms); }
+  @keyframes grow { from { transform: scaleY(0); } }
+  .room.is-entering .copy > * { animation: copy-in .7s var(--ease-out-expo) both; }
+  .room.is-entering .copy > :nth-child(2) { animation-delay: .06s; } .room.is-entering .copy > :nth-child(3) { animation-delay: .12s; }
+  .room.is-entering .copy > :nth-child(4) { animation-delay: .18s; } .room.is-entering .copy > :nth-child(5) { animation-delay: .24s; }
+  @keyframes copy-in { from { opacity: 0; transform: translateY(18px); } }
+  .room.is-entering .cov { animation: cov-in .9s cubic-bezier(.34, 1.6, .64, 1) both; animation-delay: calc(.25s + var(--i) * 110ms); }
+  @keyframes cov-in { from { opacity: 0; transform: translateY(60px) rotate(0deg) scale(.85); } }
+  .room.is-leaving { animation: leave .28s ease-in both; }
+  @keyframes leave { to { opacity: 0; transform: scale(.985); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cov-in, .shock, .debris path, .streaks path, .needle, .speed line, .cells > g { animation: none !important; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-tabs]').forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[role=tabpanel]')];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    let cur = 0, timer = 0;
+    const show = (i: number) => {
+      panels.forEach((p, j) => { p.hidden = i !== j; p.classList.remove('is-leaving'); });
+      const p = panels[i];
+      p.classList.remove('is-entering'); void p.offsetWidth; p.classList.add('is-entering');
+      setTimeout(() => p.classList.remove('is-entering'), 1600);
+    };
+    const select = (i: number, focus = false) => {
+      tabs.forEach((t, j) => { t.setAttribute('aria-selected', String(i === j)); t.tabIndex = i === j ? 0 : -1; });
+      if (focus) tabs[i].focus();
+      if (i === cur) return;
+      clearTimeout(timer);
+      const old = panels[cur]; cur = i;
+      if (reduce.matches || old.hidden) return show(i);
+      old.classList.add('is-leaving');
+      timer = window.setTimeout(() => show(i), 260);
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => select(i));
+      t.addEventListener('keydown', (e) => {
+        const n = tabs.length;
+        const to = ({ ArrowRight: (i + 1) % n, ArrowLeft: (i - 1 + n) % n, Home: 0, End: n - 1 } as Record<string, number>)[e.key];
+        if (to !== undefined) { e.preventDefault(); select(to, true); }
+      });
+    });
+    panels.forEach((p, j) => (p.hidden = j !== 0));
+  });
+</script>

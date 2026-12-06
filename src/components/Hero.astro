@@ -1,0 +1,261 @@
+---
+// "The Universe of Curiosity": the official mascot at the centre of a small CSS-3D universe.
+// No WebGL, no animation library: SVG + CSS transforms (preserve-3d orbit), so it costs compositing only.
+import { Image } from 'astro:assets';
+import { ArrowRight, CirclePlay } from '@lucide/astro';
+import mascot from '../assets/brand/pikirin-mascot.png';
+import { SITE } from '../site.config';
+import { u } from '../lib/url';
+import type { Episode } from '../lib/episodes';
+
+interface Props { latest?: Episode } // newest published episode with a cover
+const { latest } = Astro.props;
+
+// Deterministic starfield (same output every build, no runtime cost).
+let s = 7;
+const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
+const stars = Array.from({ length: 110 }, () => ({ x: rnd() * 1600, y: rnd() * 1000, r: rnd() * 1.4 + 0.3, o: rnd() * 0.6 + 0.2, tw: rnd() > 0.82 }));
+
+// Gravity well: rings sink toward the centre, spokes follow them (spacetime bending under the mascot).
+const W = { cx: 300, base: 405 };
+const rings = Array.from({ length: 9 }, (_, i) => {
+  const n = i + 1;
+  return { rx: n * 33, ry: n * 9.5, cy: W.base + 120 / (n + 0.6) };
+});
+const spokes = Array.from({ length: 16 }, (_, k) => {
+  const a = (k / 16) * Math.PI * 2;
+  return 'M' + rings.map((r) => `${(W.cx + r.rx * Math.cos(a)).toFixed(1)},${(r.cy + r.ry * Math.sin(a)).toFixed(1)}`).join(' L');
+});
+
+const words = [['Dunia', 'Penuh', 'Pertanyaan.'], ['Yuk,', 'Pikirin!']];
+let wi = 0;
+
+// Satellites riding the 3D orbit around the mascot (decorative).
+const sats = ['atom', 'drop', 'flask', 'moon'];
+---
+<section class="hero relative isolate overflow-hidden" aria-labelledby="hero-title">
+  <!-- Deep space: nebula light + starfield. Decorative only. -->
+  <svg class="absolute inset-0 -z-10 size-full" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <defs>
+      <radialGradient id="nebL" cx="74%" cy="38%" r="48%"><stop offset="0" stop-color="#6b4fc8" stop-opacity=".42"/><stop offset=".55" stop-color="#2b2272" stop-opacity=".25"/><stop offset="1" stop-color="#0a0b1f" stop-opacity="0"/></radialGradient>
+      <radialGradient id="nebO" cx="96%" cy="8%" r="38%"><stop offset="0" stop-color="#ff8c00" stop-opacity=".22"/><stop offset="1" stop-color="#ff8c00" stop-opacity="0"/></radialGradient>
+      <radialGradient id="nebB" cx="10%" cy="100%" r="50%"><stop offset="0" stop-color="#d0b5fa" stop-opacity=".12"/><stop offset="1" stop-color="#d0b5fa" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="1600" height="1000" fill="#0a0b1f"/>
+    <rect width="1600" height="1000" fill="url(#nebL)"/>
+    <rect width="1600" height="1000" fill="url(#nebO)"/>
+    <rect width="1600" height="1000" fill="url(#nebB)"/>
+    <g class="layer" data-depth="0.25" fill="none">
+      <ellipse cx="1120" cy="560" rx="760" ry="250" transform="rotate(-12 1120 560)" stroke="#d0b5fa" stroke-opacity=".14" stroke-width="1.5"/>
+      <ellipse cx="1120" cy="560" rx="760" ry="250" transform="rotate(-12 1120 560)" stroke="#ffbc00" stroke-opacity=".28" stroke-width="2" stroke-dasharray="3 16" class="orbit-dash"/>
+    </g>
+    <g class="layer" data-depth="0.15">
+      {stars.map((st) => <circle cx={st.x.toFixed(1)} cy={st.y.toFixed(1)} r={st.r.toFixed(2)} fill="#fff9f0" opacity={st.o.toFixed(2)} class={st.tw ? 'twinkle' : undefined} />)}
+    </g>
+  </svg>
+  <div class="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-b from-transparent to-void" aria-hidden="true"></div>
+
+  <div class="container-x grid grid-cols-1 items-center gap-6 pb-14 pt-10 md:min-h-[min(calc(100svh-4rem),50rem)] md:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] md:gap-4 md:py-12">
+    <div class="relative z-10">
+      <p class="eyebrow enter" style="--i:0">Media hiburan sains · Indonesia</p>
+      <h1 id="hero-title" class="mt-5 text-[clamp(2.7rem,6.6vw,5.4rem)] font-bold leading-[0.98]">
+        {words.map((line, li) => (
+          <span class:list={['block', li === 1 && 'mt-1 text-wonder']}>
+            {line.map((w) => <><span class="word" style={`--i:${wi++}`}>{w}</span>{' '}</>)}
+          </span>
+        ))}
+      </h1>
+      <p class="enter-text mt-6 max-w-[34rem] text-lg leading-relaxed text-cream/85" style="--i:3">
+        Pernah membayangkan apa yang terjadi jika gravitasi tiba-tiba menghilang? Atau seberapa besar tekanan di dasar laut? Pikirin mengajakmu menjelajahi pertanyaan luar biasa melalui sains dan animasi.
+      </p>
+      <div class="enter mt-8 flex flex-wrap gap-3" style="--i:5">
+        <a href={u('/explore/')} class="btn btn-primary btn-lg">Mulai Eksplorasi <ArrowRight size={20} aria-hidden="true" /></a>
+        <a href={SITE.youtube.url} target="_blank" rel="noopener" class="btn btn-ghost btn-lg"><CirclePlay size={20} aria-hidden="true" /> Tonton di YouTube</a>
+      </div>
+      {latest?.data.thumbnail && (
+        <a href={u(`/episode/${latest.data.slug}/`)} class="enter latest-chip group mt-9 flex items-center gap-3 rounded-2xl border border-white/10 bg-navy/60 py-2 pl-2 pr-4 backdrop-blur-sm transition hover:border-wonder/60" style="--i:6">
+          <Image src={latest.data.thumbnail} alt="" widths={[44, 88]} sizes="44px" class="h-[3.9rem] w-[2.2rem] shrink-0 rounded-lg object-cover" />
+          <span class="min-w-0 flex-1">
+            <span class="block text-[0.7rem] font-bold uppercase tracking-[0.16em] text-lilac">Baru tayang</span>
+            <span class="block truncate font-semibold text-cream group-hover:text-wonder">{latest.data.title}</span>
+          </span>
+          <ArrowRight size={18} class="shrink-0 text-wonder transition-transform group-hover:translate-x-1" aria-hidden="true" />
+        </a>
+      )}
+    </div>
+
+    <!-- The universe: planet → gravity well → orbit (back) → mascot → orbit (front) → foreground debris -->
+    <div class="universe-wrap relative mx-auto -mb-[12%] w-full max-w-[25rem] sm:max-w-[32rem] md:mb-0 md:max-w-[44rem]" aria-hidden="true">
+      <div class="universe relative aspect-square">
+        <div class="layer absolute inset-0" data-depth="0.35">
+          <div class="planet absolute"><div class="planet-bands"></div></div>
+          <div class="halo absolute"></div>
+          <svg class="well absolute inset-0 size-full" viewBox="0 0 600 600">
+            <defs>
+              <radialGradient id="wellFade" cx="50%" cy="72%" r="50%"><stop offset=".25" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+              <mask id="wellMask"><rect width="600" height="600" fill="url(#wellFade)"/></mask>
+            </defs>
+            <g mask="url(#wellMask)" fill="none" stroke="#d0b5fa" stroke-width="1.1">
+              <g class="well-draw" stroke-opacity=".32">
+                {rings.map((r) => <ellipse cx={W.cx} cy={r.cy.toFixed(1)} rx={r.rx} ry={r.ry} pathLength="1" />)}
+                {spokes.map((d) => <path d={d} pathLength="1" stroke-opacity=".7" />)}
+              </g>
+              <ellipse class="ripple" cx={W.cx} cy={W.base + 20} rx="300" ry="86" stroke="#ffbc00" stroke-opacity=".55" stroke-width="1.6"/>
+              <ellipse class="ripple" cx={W.cx} cy={W.base + 20} rx="300" ry="86" stroke="#ffbc00" stroke-opacity=".55" stroke-width="1.6" style="animation-delay:-3s"/>
+            </g>
+            <ellipse class="contact" cx={W.cx} cy={W.base + 58} rx="120" ry="20" fill="#05060f" opacity=".55"/>
+          </svg>
+        </div>
+
+        <div class="layer absolute inset-0" data-depth="0.8">
+          <div class="stage absolute inset-0">
+            <div class="orbit-plane absolute">
+              <div class="ring ring-a absolute inset-0 rounded-full"></div>
+              <div class="ring ring-b absolute rounded-full"></div>
+              {sats.map((k, i) => (
+                <div class="sat absolute inset-0" style={`--a0:${i * 90 + 25}deg`}>
+                  <div class="sat-body absolute">
+                    {k === 'atom' && (
+                      <svg viewBox="0 0 64 64" class="size-full overflow-visible"><defs><radialGradient id="nuc"><stop offset="0" stop-color="#fff6cf"/><stop offset=".5" stop-color="#ffbc00"/><stop offset="1" stop-color="#ff8c00"/></radialGradient></defs>
+                        <g fill="none" stroke="#d0b5fa" stroke-width="3"><ellipse cx="32" cy="32" rx="29" ry="10.5"/><ellipse cx="32" cy="32" rx="29" ry="10.5" transform="rotate(60 32 32)"/><ellipse cx="32" cy="32" rx="29" ry="10.5" transform="rotate(-60 32 32)"/></g>
+                        <circle cx="32" cy="32" r="7.5" fill="url(#nuc)"/></svg>
+                    )}
+                    {k === 'drop' && (
+                      <svg viewBox="0 0 64 64" class="size-full overflow-visible"><defs><linearGradient id="dropG" x1=".2" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#e9f4ff"/><stop offset=".55" stop-color="#8fb4ff"/><stop offset="1" stop-color="#4a3fa6"/></linearGradient></defs>
+                        <path d="M32 4C24 18 13 29 13 41a19 19 0 0 0 38 0C51 29 40 18 32 4z" fill="url(#dropG)"/><ellipse cx="24" cy="40" rx="4.5" ry="8" fill="#fff" opacity=".75"/></svg>
+                    )}
+                    {k === 'flask' && (
+                      <svg viewBox="0 0 64 64" class="size-full overflow-visible"><defs><linearGradient id="liq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffbc00"/><stop offset="1" stop-color="#ff6a00"/></linearGradient></defs>
+                        <path d="M24 6h16M27 6v16L11 52a5 5 0 0 0 4.5 7h33a5 5 0 0 0 4.5-7L37 22V6" fill="#fff9f0" fill-opacity=".12" stroke="#fff9f0" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+                        <path d="M17.5 41h29l6.2 11.5a3 3 0 0 1-2.7 4.5H14a3 3 0 0 1-2.7-4.5z" fill="url(#liq)"/><circle cx="28" cy="35" r="2.6" fill="#ffbc00"/><circle cx="35" cy="29" r="1.8" fill="#ffbc00"/></svg>
+                    )}
+                    {k === 'moon' && (
+                      <svg viewBox="0 0 64 64" class="size-full overflow-visible"><defs><radialGradient id="moonG" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff9f0"/><stop offset=".55" stop-color="#b9b6d3"/><stop offset="1" stop-color="#3a3770"/></radialGradient></defs>
+                        <circle cx="32" cy="32" r="24" fill="url(#moonG)"/><circle cx="25" cy="27" r="5" fill="#8d89b8" opacity=".55"/><circle cx="39" cy="40" r="3.5" fill="#8d89b8" opacity=".5"/><circle cx="40" cy="24" r="2.4" fill="#8d89b8" opacity=".5"/></svg>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+            <div class="mascot-wrap absolute">
+              <Image src={mascot} alt="" widths={[360, 560, 800]} sizes="(min-width: 768px) 30rem, 70vw" loading="eager" fetchpriority="high" class="mascot block w-full" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Foreground debris: closest layer, softly out of focus -->
+        <div class="layer pointer-events-none absolute inset-0" data-depth="1.6">
+          <svg class="shard shard-a absolute" viewBox="0 0 80 70"><defs><linearGradient id="rk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c7b2f5"/><stop offset="1" stop-color="#3b2f86"/></linearGradient></defs><path d="M8 30 32 6l36 12 6 30-30 18L10 54z" fill="url(#rk)"/><path d="M32 6l36 12-22 12z" fill="#e6dcff" opacity=".55"/><path d="M46 30l28 18-30 18z" fill="#1d1a4f" opacity=".6"/></svg>
+          <svg class="shard shard-b absolute" viewBox="0 0 80 70"><path d="M8 30 32 6l36 12 6 30-30 18L10 54z" fill="url(#rk)"/><path d="M32 6l36 12-22 12z" fill="#e6dcff" opacity=".5"/></svg>
+          <span class="bokeh absolute" style="left:6%;top:18%;--s:3.2rem"></span>
+          <span class="bokeh absolute" style="left:88%;top:70%;--s:2.2rem"></span>
+          <span class="spark absolute" style="left:20%;top:8%"></span>
+          <span class="spark absolute" style="left:93%;top:40%;--d:4.6s"></span>
+          <span class="spark absolute" style="left:60%;top:94%;--d:5.4s"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Motion Format easing, ported to CSS: E.out (cubic), E.back (c1 = 1.6), E.io (cubic in-out). */
+  .hero { --e-out: cubic-bezier(.33, 1, .68, 1); --e-back: cubic-bezier(.34, 1.6, .64, 1); --e-io: cubic-bezier(.65, 0, .35, 1); }
+
+  /* Headline: Motion Format wIn (word lift + vertical stretch), transform only so LCP is not delayed. */
+  .word { display: inline-block; transform-origin: 50% 100%; animation: wIn .7s var(--e-out) both; animation-delay: calc(var(--i) * 70ms + 80ms); }
+  @keyframes wIn { from { transform: translateY(.42em) scaleY(1.22); } }
+  .enter { animation: rise 1s var(--ease-out-expo) both; animation-delay: calc(var(--i) * 100ms + 150ms); }
+  @keyframes rise { from { opacity: 0; transform: translateY(22px); } }
+  .enter-text { animation: lift 1s var(--ease-out-expo) both; animation-delay: calc(var(--i) * 90ms); }
+  @keyframes lift { from { transform: translateY(16px); } }
+
+  /* Universe geometry (percent of the square) */
+  .planet { width: 50%; aspect-ratio: 1; right: -2%; top: 0; border-radius: 50%; overflow: hidden;
+    background:
+      radial-gradient(circle at 30% 26%, #fff3d6 0 2%, transparent 26%),
+      radial-gradient(circle at 34% 30%, #d9c6ff 0%, #9a7fe0 22%, #5b45b0 46%, #2a2370 70%, #12123a 92%);
+    box-shadow: 0 0 60px 6px #6b4fc855, inset -18px -14px 40px #05061acc, inset 6px 4px 18px #ffffff30;
+    animation: appear 1.4s var(--e-out) .1s both; }
+  .planet-bands { position: absolute; inset: 0; border-radius: 50%; mix-blend-mode: soft-light; opacity: .55;
+    background: repeating-linear-gradient(-18deg, #fff 0 6%, transparent 6% 13%, #ffbc00 13% 15%, transparent 15% 24%);
+    background-size: 200% 200%; animation: bands 60s linear infinite; }
+  @keyframes bands { to { background-position: 200% 0; } }
+  @keyframes appear { from { opacity: 0; transform: scale(.86); } }
+
+  .well { overflow: visible; }
+  .well-draw > * { stroke-dasharray: 1; animation: draw 1.8s var(--e-io) .2s both; }
+  .well-draw > path { animation-delay: .6s; }
+  @keyframes draw { from { stroke-dashoffset: 1; } }
+  .ripple { transform-box: fill-box; transform-origin: center; animation: ripple 6s var(--e-out) infinite; }
+  @keyframes ripple { from { transform: scale(.12); opacity: 1; } to { transform: scale(1.15); opacity: 0; } }
+  .contact { transform-box: fill-box; transform-origin: center; animation: contact 7s ease-in-out infinite; }
+  @keyframes contact { 50% { transform: scale(.82); opacity: .35; } }
+
+  /* 3D stage: the orbit is a real plane in 3D, so satellites pass behind and in front of the mascot. */
+  .stage { perspective: 1400px; transform-style: preserve-3d; }
+  .orbit-plane { left: 12%; top: 22%; width: 76%; aspect-ratio: 1; transform-style: preserve-3d; transform: rotateZ(-14deg) rotateX(73deg); }
+  .ring-a { border: 2px solid #ffbc0080; box-shadow: 0 0 24px #ffbc0033, inset 0 0 24px #ffbc0022; animation: appear 1.2s var(--e-back) .55s both; }
+  .ring-b { inset: -9%; border: 1.5px dashed #d0b5fa55; animation: spin 90s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .sat { transform-style: preserve-3d; transform: rotateZ(var(--a0)); animation: revolve 34s linear infinite; }
+  .sat-body > svg { animation: fade-in .8s var(--e-out) .9s both; } /* opacity on .sat would flatten the 3D chain */
+  .sat-body { left: 100%; top: 50%; width: 13%; aspect-ratio: 1; transform-style: preserve-3d;
+    transform: translate(-50%, -50%) rotateZ(calc(-1 * var(--a0))) rotateX(-73deg) rotateZ(14deg);
+    animation: counter 34s linear infinite; }
+  @keyframes revolve { from { transform: rotateZ(var(--a0)); } to { transform: rotateZ(calc(var(--a0) + 360deg)); } }
+  @keyframes counter {
+    from { transform: translate(-50%, -50%) rotateZ(calc(-1 * var(--a0))) rotateX(-73deg) rotateZ(14deg); }
+    to { transform: translate(-50%, -50%) rotateZ(calc(-1 * var(--a0) - 360deg)) rotateX(-73deg) rotateZ(14deg); }
+  }
+  @keyframes fade-in { from { opacity: 0; } }
+
+  .mascot-wrap { left: 17%; top: 18%; width: 66%; transform: translateZ(0); animation: pop 1.1s var(--e-back) .45s both; }
+  /* No CSS filter here: a filter on a plane inside a preserve-3d context paints a visible tile. Light comes from .halo instead. */
+  .mascot { animation: float 7s ease-in-out infinite; }
+  .halo { left: 14%; top: 14%; width: 72%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #d0b5fa59 0%, #8f78c933 35%, transparent 68%); animation: appear 1.6s var(--e-out) .3s both; }
+  @keyframes pop { from { opacity: 0; transform: translateY(40px) scale(.7); } }
+  @keyframes float { 50% { transform: translateY(-14px) rotate(-2.5deg); } }
+
+  .shard { width: 12%; animation: drift 9s ease-in-out infinite; }
+  .shard-a { left: -2%; bottom: 10%; width: 15%; filter: blur(2.5px); opacity: .9; }
+  .shard-b { right: 4%; top: 6%; width: 7%; rotate: 140deg; opacity: .8; --a: 12px; animation-duration: 11s; }
+  @keyframes drift { 50% { transform: translateY(var(--a, -16px)); } }
+  .bokeh { width: var(--s); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #d0b5fa40, transparent 70%); animation: drift 10s ease-in-out infinite; }
+  .spark { width: 6px; height: 6px; border-radius: 50%; background: #ffbc00; box-shadow: 0 0 12px 3px #ffbc0099; animation: twinkle var(--d, 3.8s) ease-in-out infinite; }
+  .twinkle { animation: twinkle 4s ease-in-out infinite; }
+  .orbit-dash { animation: dash 40s linear infinite; }
+  @keyframes dash { to { stroke-dashoffset: -380; } }
+  @keyframes twinkle { 50% { opacity: .1; } }
+
+  .latest-chip { width: min(100%, 26rem); }
+
+  .layer { transform: translate3d(calc(var(--px, 0) * var(--depth, 0) * 1px), calc(var(--py, 0) * var(--depth, 0) * 1px), 0); transition: transform .9s var(--ease-out-expo); }
+
+  @media (max-width: 767px) {
+    .bokeh, .shard-b { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    /* Freeze the orbit in a readable pose instead of snapping every satellite to one spot. */
+    .sat, .sat-body, .ring-b, .planet-bands, .ripple { animation: none !important; }
+    .ripple { display: none; }
+  }
+</style>
+
+<script>
+  // Pointer parallax: fine pointers only, off for reduced motion. Moves layers ≤ ~25px.
+  const hero = document.querySelector<HTMLElement>('.hero');
+  const ok = matchMedia('(pointer: fine)').matches && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (hero && ok) {
+    hero.querySelectorAll<HTMLElement | SVGElement>('.layer').forEach((l) => l.style.setProperty('--depth', l.dataset.depth ?? '0'));
+    let raf = 0;
+    hero.addEventListener('pointermove', (e) => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const r = hero.getBoundingClientRect();
+        hero.style.setProperty('--px', String(((e.clientX - r.left) / r.width - 0.5) * -16));
+        hero.style.setProperty('--py', String(((e.clientY - r.top) / r.height - 0.5) * -12));
+      });
+    });
+  }
+</script>

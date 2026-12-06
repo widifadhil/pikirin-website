@@ -1,0 +1,16 @@
+---
+import { ArrowRight } from '@lucide/astro';
+import Base from '../layouts/Base.astro';
+import { u } from '../lib/url';
+---
+<Base title="Halaman tidak ditemukan" noindex>
+  <section class="container-x flex min-h-[60vh] flex-col items-start justify-center py-20">
+    <p class="font-display text-8xl font-bold text-wonder" aria-hidden="true">404?</p>
+    <h1 class="mt-4 text-4xl font-bold sm:text-5xl">Pertanyaan bagus. Halamannya tidak ada.</h1>
+    <p class="mt-4 max-w-md text-cream/80">Mungkin tautannya berubah. Coba mulai lagi dari eksplorasi episode.</p>
+    <div class="mt-8 flex flex-wrap gap-3">
+      <a href={u('/explore/')} class="btn btn-primary">Eksplorasi <ArrowRight size={18} aria-hidden="true" /></a>
+      <a href={u('/')} class="btn btn-ghost">Beranda</a>
+    </div>
+  </section>
+</Base>

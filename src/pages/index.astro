@@ -1,0 +1,173 @@
+---
+import { Image } from 'astro:assets';
+import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, CirclePlay, Clock, Mail } from '@lucide/astro';
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Poster from '../components/Poster.astro';
+import EpisodeCard from '../components/EpisodeCard.astro';
+import CategoryExplorer from '../components/CategoryExplorer.astro';
+import Journey from '../components/Journey.astro';
+import banner from '../assets/brand/pikirin-banner.png';
+import { getPublishedEpisodes, formatDuration, formatDate } from '../lib/episodes';
+import { CATEGORIES } from '../data/categories';
+import { SITE } from '../site.config';
+import { u } from '../lib/url';
+
+const episodes = await getPublishedEpisodes();
+const latest = episodes.find((e) => e.data.thumbnail);
+const featured = episodes.filter((e) => e.data.featured);
+const [spot, ...more] = featured;
+const cat = (ep: (typeof episodes)[number]) => CATEGORIES[ep.data.category as keyof typeof CATEGORIES];
+---
+<Base title="Pikirin">
+  <Hero latest={latest} />
+
+  {spot && (
+    <section class="container-x mt-6 md:mt-10" aria-labelledby="featured-title">
+      <div data-reveal class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="eyebrow">Episode pilihan</p>
+          <h2 id="featured-title" class="section-title mt-3">Sorotan minggu ini</h2>
+        </div>
+        <a href={u('/explore/')} class="inline-flex min-h-12 items-center gap-1.5 font-bold text-wonder hover:underline">Semua episode <ArrowRight size={18} aria-hidden="true" /></a>
+      </div>
+
+      <div class="mt-8 grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-6">
+        <!-- Primary: the dominant editorial card, lit by its own cover -->
+        <article data-reveal class="spot group relative isolate overflow-hidden rounded-[2rem] border border-white/10 bg-navy" style={`--accent:${cat(spot).accent}`}>
+          {spot.data.thumbnail && (
+            <Image src={spot.data.thumbnail} alt="" widths={[320]} sizes="320px" aria-hidden="true"
+                   class="pointer-events-none absolute inset-0 -z-10 size-full scale-125 object-cover opacity-50 blur-3xl" />
+          )}
+          <div class="absolute inset-0 -z-10 bg-gradient-to-br from-void/40 via-void/75 to-void" aria-hidden="true"></div>
+          <div class="grid items-center gap-7 p-6 sm:grid-cols-[minmax(0,15.5rem)_minmax(0,1fr)] sm:p-9 lg:gap-10 lg:p-10">
+            <div class="cine-lift mx-auto w-full max-w-[13rem] sm:max-w-none">
+              <Poster ep={spot} sizes="(min-width: 640px) 15.5rem, 13rem" class="shadow-2xl shadow-black/60" />
+            </div>
+            <div>
+              <span class="inline-flex rounded-full bg-[var(--accent)] px-3 py-1 text-xs font-bold uppercase tracking-[0.12em] text-navy">{cat(spot).label}</span>
+              <h3 class="mt-4 text-[clamp(1.85rem,3.1vw,2.7rem)] font-bold leading-[1.06]">
+                <a href={u(`/episode/${spot.data.slug}/`)} class="after:absolute after:inset-0 after:content-[''] group-hover:text-wonder">{spot.data.title}</a>
+              </h3>
+              <p class="mt-4 max-w-md text-lg leading-relaxed text-cream/80">{spot.data.description}</p>
+              <p class="mt-5 flex flex-wrap gap-x-5 gap-y-1 text-sm text-mist">
+                {spot.data.duration && <span class="inline-flex items-center gap-1.5"><Clock size={15} aria-hidden="true" /> {formatDuration(spot.data.duration)}</span>}
+                {spot.data.publishedAt && <span class="inline-flex items-center gap-1.5"><CalendarDays size={15} aria-hidden="true" /> {formatDate(spot.data.publishedAt)}</span>}
+              </p>
+              <div class="relative z-10 mt-7 flex flex-wrap gap-3">
+                <a href={`https://www.youtube.com/shorts/${spot.data.youtubeVideoId}`} target="_blank" rel="noopener" class="btn btn-primary"><CirclePlay size={18} aria-hidden="true" /> Tonton episode</a>
+                <a href={u(`/episode/${spot.data.slug}/`)} class="btn btn-ghost">Baca penjelasan</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Secondary: lighter editorial list -->
+        <div data-reveal class="flex flex-col">
+          <p class="eyebrow">Pilihan lainnya</p>
+          <ol class="mt-4 grid flex-1 gap-3">
+            {more.slice(0, 3).map((ep) => (
+              <li>
+                <article class="group relative flex h-full items-center gap-4 rounded-2xl border border-white/10 bg-navy/50 p-3 pr-5 transition-colors duration-300 hover:border-white/25 hover:bg-navy" style={`--accent:${cat(ep).accent}`}>
+                  <div class="cine-lift w-[5.25rem] shrink-0"><Poster ep={ep} sizes="84px" /></div>
+                  <div class="min-w-0">
+                    <p class="text-[0.7rem] font-bold uppercase tracking-[0.16em] text-[var(--accent)]">{cat(ep).label}</p>
+                    <h3 class="mt-1 text-lg font-semibold leading-snug">
+                      <a href={u(`/episode/${ep.data.slug}/`)} class="after:absolute after:inset-0 after:content-[''] group-hover:text-wonder">{ep.data.title}</a>
+                    </h3>
+                    {ep.data.duration && <p class="mt-1.5 inline-flex items-center gap-1.5 text-sm text-mist"><Clock size={14} aria-hidden="true" /> {formatDuration(ep.data.duration)}</p>}
+                  </div>
+                </article>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+  )}
+
+  <section class="section container-x" aria-labelledby="cat-title">
+    <div data-reveal class="max-w-2xl">
+      <p class="eyebrow">Jelajahi berdasarkan rasa penasaran</p>
+      <h2 id="cat-title" class="section-title mt-3">Mau penasaran soal apa hari ini?</h2>
+    </div>
+    <div data-reveal class="mt-8"><CategoryExplorer episodes={episodes} /></div>
+  </section>
+
+  <Journey />
+
+  <section class="section" aria-labelledby="latest-title" data-rail>
+    <div class="container-x flex flex-wrap items-end justify-between gap-4" data-reveal>
+      <div>
+        <p class="eyebrow">Baru tayang</p>
+        <h2 id="latest-title" class="section-title mt-3">Episode terbaru</h2>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href={u('/explore/')} class="mr-2 inline-flex min-h-12 items-center gap-1.5 font-bold text-wonder hover:underline">Buka Eksplorasi <ArrowRight size={18} aria-hidden="true" /></a>
+        <button type="button" class="rail-btn" data-dir="-1" aria-controls="latest-rail" aria-label="Geser ke episode sebelumnya"><ChevronLeft size={22} aria-hidden="true" /></button>
+        <button type="button" class="rail-btn" data-dir="1" aria-controls="latest-rail" aria-label="Geser ke episode berikutnya"><ChevronRight size={22} aria-hidden="true" /></button>
+      </div>
+    </div>
+    <ul id="latest-rail" class="rail mt-5 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-8 pt-4" aria-label="Episode terbaru, geser untuk melihat lainnya">
+      {episodes.slice(0, 8).map((ep) => (
+        <li class="w-[11.25rem] shrink-0 snap-start sm:w-[13rem]"><EpisodeCard ep={ep} sizes="13rem" compact /></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="section container-x" aria-labelledby="social-title">
+    <div data-reveal class="overflow-hidden rounded-[2rem] border border-white/10 bg-navy/50">
+      <div class="relative">
+        <Image src={banner} alt="Banner kanal Pikirin: maskot awan bertanda tanya dengan tagline Hal kecil, pertanyaan besar." widths={[800, 1400, 2172]} sizes="(min-width: 1216px) 76rem, 100vw" class="aspect-[3/1] w-full object-cover" />
+        <div class="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[#111331] to-transparent" aria-hidden="true"></div>
+      </div>
+      <div class="flex flex-col items-start gap-6 p-7 sm:p-10 lg:flex-row lg:items-end lg:justify-between">
+        <div>
+          <h2 id="social-title" class="section-title max-w-xl">Ikuti Pikirin, jangan berhenti bertanya.</h2>
+          <p class="mt-4 max-w-lg text-cream/85">Episode baru tayang di YouTube. Subscribe supaya pertanyaan berikutnya langsung sampai ke kamu.</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+          <a href={SITE.youtube.url} target="_blank" rel="noopener" class="btn btn-primary"><CirclePlay size={18} aria-hidden="true" /> Tonton di YouTube</a>
+          {SITE.socials.instagram && <a href={SITE.socials.instagram} target="_blank" rel="noopener" class="btn btn-ghost">Instagram</a>}
+          {SITE.socials.tiktok && <a href={SITE.socials.tiktok} target="_blank" rel="noopener" class="btn btn-ghost">TikTok</a>}
+          <a href={`mailto:${SITE.email}`} class="btn btn-ghost"><Mail size={18} aria-hidden="true" /> Kirim ide episode</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <aside class="container-x mt-10" aria-label="Aplikasi Pikirin Publisher">
+    <p class="rounded-2xl border border-white/10 px-6 py-5 text-sm leading-relaxed text-mist">
+      <strong class="text-cream">Pikirin Publisher</strong> adalah aplikasi internal Pikirin untuk menyiapkan dan menerbitkan video ke kanal YouTube resmi kami.
+      <a class="font-semibold text-wonder underline" href={u('/publisher/')}>Tentang aplikasi</a> ·
+      <a class="font-semibold text-wonder underline" href={u('/privacy/')}>Kebijakan Privasi</a> ·
+      <a class="font-semibold text-wonder underline" href={u('/terms/')}>Ketentuan Layanan</a>
+    </p>
+  </aside>
+</Base>
+
+<style>
+  /* Full-bleed rail whose first card lines up with the page container. */
+  .rail { --pad: max(1.25rem, calc((100% - 76rem) / 2)); padding-inline: var(--pad); scroll-padding-inline: var(--pad); scrollbar-width: thin; scrollbar-color: #ffffff30 transparent; overscroll-behavior-x: contain; }
+  .rail-btn { display: none; place-items: center; width: 3rem; height: 3rem; border-radius: 999px; border: 1.5px solid #fff9f040; transition: background-color .2s, border-color .2s, opacity .2s; }
+  :global(.js) .rail-btn { display: inline-grid; }
+  .rail-btn:hover:not(:disabled) { background: var(--color-wonder); border-color: var(--color-wonder); color: var(--color-navy); }
+  .rail-btn:disabled { opacity: .3; cursor: default; }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-rail]').forEach((root) => {
+    const rail = root.querySelector<HTMLElement>('.rail')!;
+    const btns = [...root.querySelectorAll<HTMLButtonElement>('.rail-btn')];
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+    const update = () => {
+      btns[0].disabled = rail.scrollLeft < 8;
+      btns[1].disabled = rail.scrollLeft + rail.clientWidth > rail.scrollWidth - 8;
+    };
+    btns.forEach((b) => b.addEventListener('click', () =>
+      rail.scrollBy({ left: Number(b.dataset.dir) * rail.clientWidth * 0.8, behavior: reduce.matches ? 'auto' : 'smooth' })));
+    rail.addEventListener('scroll', update, { passive: true });
+    addEventListener('resize', update);
+    update();
+  });
+</script>

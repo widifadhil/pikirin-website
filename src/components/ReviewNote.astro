@@ -1,0 +1,6 @@
+---
+// Owner-review marker for legal/operational statements that still need a decision.
+// Visible in local dev/preview; the deploy workflow sets PUBLIC_REVIEW_NOTES=false to hide them.
+const show = import.meta.env.PUBLIC_REVIEW_NOTES !== 'false';
+---
+{show && <div class="review-note not-prose" role="note"><strong>OWNER REVIEW:</strong> <slot /></div>}

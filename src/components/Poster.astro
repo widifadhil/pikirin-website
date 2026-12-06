@@ -1,0 +1,25 @@
+---
+// 9:16 episode poster: real thumbnail when available, otherwise a branded fallback (never a fake screenshot).
+// .cine gives the cinematic hover (slow push-in + light sweep) when any ancestor .group is hovered/focused.
+import { Image } from 'astro:assets';
+import type { Episode } from '../lib/episodes';
+import { CATEGORIES } from '../data/categories';
+
+interface Props { ep: Episode; sizes?: string; eager?: boolean; class?: string }
+const { ep, sizes = '(min-width: 1024px) 18rem, 45vw', eager = false, class: cls = '' } = Astro.props;
+const { thumbnail, thumbnailAlt, title, category } = ep.data;
+const accent = CATEGORIES[category as keyof typeof CATEGORIES].accent;
+---
+<div class:list={['cine @container relative aspect-[9/16] overflow-hidden rounded-2xl bg-navy ring-1 ring-inset ring-white/10', cls]} style={`--accent:${accent}`}>
+  {thumbnail ? (
+    <Image src={thumbnail} alt={thumbnailAlt ?? title} widths={[270, 405, 540, 810]} sizes={sizes}
+           loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'}
+           class="poster-img size-full object-cover" />
+  ) : (
+    <div class="poster-img flex size-full flex-col justify-end p-[9cqi]" style="background: radial-gradient(120% 70% at 70% 15%, color-mix(in oklab, var(--accent) 45%, transparent), transparent 60%), linear-gradient(170deg, #1d2050, #0a0b1f)">
+      <span aria-hidden="true" class="font-display absolute right-4 top-2 text-[9rem] font-bold leading-none text-[var(--accent)] opacity-30">?</span>
+      <p class="font-display relative line-clamp-5 text-[clamp(.62rem,7.5cqi,1.25rem)] font-bold leading-tight">{title}</p>
+      <p class="mt-2 hidden text-xs text-mist @[9rem]:block">Sampul belum tersedia di situs</p>
+    </div>
+  )}
+</div>

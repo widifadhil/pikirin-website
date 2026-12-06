@@ -1,0 +1,60 @@
+---
+import { Image } from 'astro:assets';
+import { Mail, CirclePlay, ArrowRight } from '@lucide/astro';
+import Base from '../layouts/Base.astro';
+import logo from '../assets/brand/pikirin-logo.png';
+import { SITE } from '../site.config';
+import { u } from '../lib/url';
+---
+<Base title="Tentang Kami" description="Pikirin adalah brand hiburan sains asal Indonesia yang menjawab pertanyaan besar lewat animasi 3D sinematik.">
+  <section class="container-x grid items-center gap-12 pt-14 md:grid-cols-[1fr_auto] md:pt-20">
+    <div>
+      <p class="eyebrow">Tentang Kami</p>
+      <h1 class="mt-3 max-w-3xl text-5xl font-bold leading-[1.02] sm:text-6xl">Hal kecil, <span class="text-wonder">pertanyaan besar.</span></h1>
+      <p class="mt-6 max-w-2xl text-lg leading-relaxed text-cream/85">Pikirin adalah brand hiburan sains digital dari Indonesia. Kami membuat video pendek beranimasi 3D yang menjawab pertanyaan "bagaimana jika" dan "kok bisa" dengan cara yang seru, sinematik, dan tetap berpijak pada sains.</p>
+    </div>
+    <Image src={logo} alt="Logo Pikirin: awan pikiran dengan tanda tanya dan cincin orbit" width={260} height={260} class="mx-auto w-48 rounded-full md:w-64" />
+  </section>
+
+  <div class="container-x mt-20 grid gap-16 lg:grid-cols-2">
+    <section data-reveal aria-labelledby="story">
+      <h2 id="story" class="text-3xl font-bold">Cerita kami</h2>
+      <div class="prose-pk mt-5">
+        <p>Pikirin lahir dari kebiasaan sederhana: berhenti sejenak dan bertanya. Kenapa WiFi bisa menembus tembok? Apa yang terjadi kalau gravitasi hilang lima detik saja? Pertanyaan-pertanyaan kecil seperti ini sering punya jawaban yang jauh lebih menarik dari dugaan.</p>
+        <p>Kami percaya rasa penasaran itu menular. Jadi setiap jawaban kami kemas jadi tontonan singkat yang enak dinikmati dan masih terngiang setelah videonya selesai.</p>
+      </div>
+    </section>
+    <section data-reveal aria-labelledby="mission">
+      <h2 id="mission" class="text-3xl font-bold">Misi kami</h2>
+      <div class="prose-pk mt-5">
+        <p>Membuat sains terasa dekat bagi penonton Indonesia: lewat bahasa sehari-hari, visual yang membantu memahami skala dan sebab-akibat, serta kejujuran tentang mana yang fakta dan mana yang skenario khayalan.</p>
+      </div>
+    </section>
+    <section data-reveal aria-labelledby="philo">
+      <h2 id="philo" class="text-3xl font-bold">Filosofi konten</h2>
+      <ul class="prose-pk mt-5">
+        <li><strong>Satu pertanyaan, satu episode.</strong> Fokus pada satu rasa penasaran supaya jawabannya tuntas.</li>
+        <li><strong>Sumber bisa ditelusuri.</strong> Klaim ilmiah dicek ke sumber terbuka; daftar referensi ditampilkan di halaman episode bila tersedia.</li>
+        <li><strong>Hipotetis tetap ditandai hipotetis.</strong> Simulasi dan ilustrasi disebut sebagai simulasi dan ilustrasi.</li>
+      </ul>
+    </section>
+    <section data-reveal aria-labelledby="craft">
+      <h2 id="craft" class="text-3xl font-bold">Animasi & storytelling</h2>
+      <div class="prose-pk mt-5">
+        <p>Setiap episode dibangun sebagai adegan 3D sinematik: kamera yang terarah, cahaya yang bercerita, dan satu gerak khas per episode. Musik dan efek suara kami sintesis sendiri. Tujuannya satu: membuat konsep abstrak, seperti tekanan, gelombang, dan waktu, bisa dilihat dan dirasakan.</p>
+      </div>
+    </section>
+  </div>
+
+  <section data-reveal class="container-x mt-20" aria-labelledby="contact-title">
+    <div class="rounded-[2rem] border border-white/10 bg-navy/60 p-8 sm:p-12">
+      <h2 id="contact-title" class="text-3xl font-bold">Ngobrol dengan Pikirin</h2>
+      <p class="mt-3 max-w-xl text-cream/80">Punya pertanyaan yang pantas jadi episode, koreksi untuk video kami, atau ajakan kolaborasi? Kirim email, kami baca semuanya.</p>
+      <div class="mt-7 flex flex-wrap gap-3">
+        <a href={`mailto:${SITE.email}`} class="btn btn-primary"><Mail size={18} aria-hidden="true" /> {SITE.email}</a>
+        <a href={SITE.youtube.url} target="_blank" rel="noopener" class="btn btn-ghost"><CirclePlay size={18} aria-hidden="true" /> YouTube</a>
+        <a href={u('/contact/')} class="btn btn-ghost">Halaman kontak <ArrowRight size={18} aria-hidden="true" /></a>
+      </div>
+    </div>
+  </section>
+</Base>
