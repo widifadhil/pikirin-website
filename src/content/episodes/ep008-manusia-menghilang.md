@@ -8,9 +8,8 @@ thumbnail: ../../assets/thumbnails/ep008.png
 thumbnailAlt: Sampul JIKA MANUSIA MENGHILANG
 youtubeVideoId: BBbhVVafPrc
 duration: 58
-# Scheduled on YouTube for 2026-12-08 17:00 WIB. Flip to "published" after it goes live.
 publishedAt: 2026-12-08
-status: scheduled
+status: published
 sources:
   - label: Scientific American — An Earth Without People
     url: https://www.scientificamerican.com/article/an-earth-without-people/
